@@ -34,7 +34,7 @@ export interface CustomerProfile {
 export interface AuthUser {
   id: string;
   email: string;
-  role: "admin" | "customer";
+  role: "admin" | "customer" | "super_admin";
   customer?: CustomerProfile | null;
 }
 
@@ -60,7 +60,9 @@ export const registerUser = async (data: RegisterRequest): Promise<RegisterRespo
   return resData;
 };
 
-export const loginUser = async (data: LoginRequest): Promise<LoginResponse> => {
+export const loginUser = async (
+  data: LoginRequest
+): Promise<UnifiedLoginResponse> => {
   const response = await fetch(`${API_URL}/auth/login`, {
     method: "POST",
     headers: {
@@ -73,9 +75,14 @@ export const loginUser = async (data: LoginRequest): Promise<LoginResponse> => {
 
   if (!response.ok) {
     let errorMsg = resData.detail || "Invalid email or password.";
+
     if (Array.isArray(resData.detail)) {
-      errorMsg = resData.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(", ");
+      errorMsg = resData.detail
+        .map((d: { msg?: string }) => d.msg)
+        .filter(Boolean)
+        .join(", ");
     }
+
     throw new Error(errorMsg);
   }
 
@@ -118,8 +125,90 @@ export const updateMe = async (
   return resData;
 };
 
+export interface SuperAdminLoginChallengeResponse {
+  message: string;
+  challenge_token: string;
+  available_methods: string[];
+  setup_required: boolean;
+}
 
-// Microsoft Admin Login
-export const getMicrosoftLoginUrl = (): string => {
-  return `${API_URL}/auth/microsoft/login`;
+export type UnifiedLoginResponse =
+  | LoginResponse
+  | SuperAdminLoginChallengeResponse;
+
+export interface SuperAdminMFASetupResponse {
+  message: string;
+  qr_code: string;
+}
+
+export interface SuperAdminAuthResponse {
+  access_token: string;
+  token_type: string;
+}
+
+// Step 2: Generate Authenticator QR code
+export const setupSuperAdminMFA = async (
+  challengeToken: string
+): Promise<SuperAdminMFASetupResponse> => {
+  const response = await fetch(`${API_URL}/auth/super-admin/mfa/setup`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${challengeToken}`,
+    },
+  });
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Unable to generate MFA QR code.");
+  }
+
+  return resData;
 };
+
+// Step 3: Verify initial Authenticator setup
+export const verifySuperAdminMFASetup = async (
+  challengeToken: string,
+  code: string
+): Promise<SuperAdminAuthResponse> => {
+  const response = await fetch(`${API_URL}/auth/super-admin/mfa/verify-setup`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${challengeToken}`,
+    },
+    body: JSON.stringify({ code }),
+  });
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Authenticator setup verification failed.");
+  }
+
+  return resData;
+};
+
+// Step 4: Verify Authenticator during subsequent logins
+export const verifySuperAdminMFA = async (
+  challengeToken: string,
+  code: string
+): Promise<SuperAdminAuthResponse> => {
+  const response = await fetch(`${API_URL}/auth/super-admin/verify-mfa`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${challengeToken}`,
+    },
+    body: JSON.stringify({ code }),
+  });
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Authenticator verification failed.");
+  }
+
+  return resData;
+};
+

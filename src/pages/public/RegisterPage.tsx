@@ -99,7 +99,10 @@ export const RegisterPage: React.FC = () => {
           email: payload.email,
           password: payload.password,
         });
-        await login(loginRes.access_token);
+        // loginRes is always a LoginResponse for a newly registered customer
+        if ("access_token" in loginRes) {
+          await login(loginRes.access_token);
+        }
         setTimeout(() => {
           if (planIdParam) {
             navigate(`/customer/apply?planId=${planIdParam}`, {

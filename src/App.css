@@ -104,7 +104,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nav-button:hover {
@@ -3104,6 +3104,12 @@
   max-width: 590px;
 }
 
+/* required-star */
+.required-star{
+  color: #dc2626;
+  font-weight: 700;
+}
+
 .contact-eyebrow,
 .contact-section-label {
   display: inline-flex;
@@ -3160,6 +3166,107 @@
   font-size: 0.82rem;
   font-weight: 600;
   color: #45635f;
+}
+
+.contact-toast {
+  position: fixed;
+  top: 88px;
+  right: 24px;
+  z-index: 99999;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: min(420px, calc(100% - 32px));
+  padding: 16px 18px;
+  background: #ffffff;
+  border: 1px solid #e5eceb;
+  border-left: 4px solid #087f75;
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(15, 35, 33, 0.14);
+  color: #1f2937;
+  animation: slideDown 0.2s ease-out;
+}
+
+.contact-toast.success {
+  border-color: #bbf7d0;
+  border-left: 4px solid #0e8a82;
+}
+
+.contact-toast.error {
+  border-color: #fecaca;
+  border-left: 4px solid #dc2626;
+}
+
+.contact-toast-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.contact-toast.success .contact-toast-icon {
+  background: #e6f5f1;
+  color: #087f75;
+}
+
+.contact-toast.error .contact-toast-icon {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.contact-toast-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.contact-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-toast-content strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 750;
+  color: #153e3c;
+  margin-bottom: 3px;
+}
+
+.contact-toast.error .contact-toast-content strong {
+  color: #b91c1c;
+}
+
+.contact-toast-content p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.contact-toast-close {
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  font-size: 1.25rem;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.contact-toast-close:hover {
+  background: #f1f5f4;
+  color: #153e3c;
 }
 
 /* HERO IMAGE */

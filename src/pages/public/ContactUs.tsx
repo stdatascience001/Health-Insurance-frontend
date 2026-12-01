@@ -1,17 +1,136 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import {
+  createContactInquiry,
+  type ContactInquiryPayload,
+} from "../../services/contact_services";
 
 export const ContactUs: React.FC = () => {
-  const [selectedSubject, setSelectedSubject] = useState("");
+  const [formData, setFormData] = useState<ContactInquiryPayload>({
+    full_name: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
+  });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Automatically hide toast notifications after 4.5 seconds
+  useEffect(() => {
+    if (!successMessage && !errorMessage) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+      setErrorMessage("");
+    }, 4500);
+
+    return () => window.clearTimeout(timer);
+  }, [successMessage, errorMessage]);
+
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Do not display a successful submission until the API confirms it.
-    alert("The contact form is ready. Please connect the contact API to send inquiries.");
+
+    setSuccessMessage("");
+    setErrorMessage("");
+
+    try {
+      setIsSubmitting(true);
+
+      await createContactInquiry({
+        ...formData,
+        full_name: formData.full_name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        subject: formData.subject,
+        message: formData.message.trim(),
+      });
+
+      setSuccessMessage(
+        "Your inquiry has been submitted successfully. Our team will get back to you."
+      );
+
+      setFormData({
+        full_name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <main className="contact-page">
+      {/* Toast Notifications */}
+      {(successMessage || errorMessage) && (
+        <div
+          className={`contact-toast ${successMessage ? "success" : "error"}`}
+          role={successMessage ? "status" : "alert"}
+          aria-live={successMessage ? "polite" : "assertive"}
+        >
+          <div className="contact-toast-icon" aria-hidden="true">
+            {successMessage ? (
+              <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                <path
+                  d="M5 12.5L10 17L19 7"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : (
+              <span>!</span>
+            )}
+          </div>
+
+          <div className="contact-toast-content">
+            <strong>
+              {successMessage
+                ? "Message sent successfully!"
+                : "Submission failed"}
+            </strong>
+
+            <p>{successMessage || errorMessage}</p>
+          </div>
+
+          <button
+            type="button"
+            className="contact-toast-close"
+            onClick={() => {
+              setSuccessMessage("");
+              setErrorMessage("");
+            }}
+            aria-label="Close notification"
+          >
+            &times;
+          </button>
+        </div>
+      )}
       {/* HERO SECTION */}
       <section className="contact-hero">
         <div className="contact-hero-content">
@@ -125,8 +244,8 @@ export const ContactUs: React.FC = () => {
 
           <div className="contact-info-image">
             <img
-              src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=85"
-              alt="Healthcare professional using digital technology"
+              src="https://images.pexels.com/photos/4266943/pexels-photo-4266943.jpeg?auto=compress&dpr=1&h=750&w=1260"
+              alt="Doctor consulting a patient using a digital tablet"
             />
             <div className="contact-info-image-caption">
               <strong>Care that goes beyond coverage.</strong>
@@ -144,7 +263,7 @@ export const ContactUs: React.FC = () => {
           <div className="contact-form-heading">
             <div>
               <h3>Send us a message</h3>
-              <p>All fields marked with * are required.</p>
+              <p>All fields marked with <span className="required-star">*</span> are required.</p>
             </div>
             <div className="contact-form-icon">✉</div>
           </div>
@@ -152,24 +271,32 @@ export const ContactUs: React.FC = () => {
           <form onSubmit={handleSubmit}>
             <div className="contact-form-row">
               <div className="contact-field">
-                <label htmlFor="contact-name">Full Name *</label>
+                <label htmlFor="contact-name">
+                  Full Name <span className="required-star">*</span>
+                </label>
                 <input
                   id="contact-name"
-                  name="name"
+                  name="full_name"
                   type="text"
                   placeholder="Enter your full name"
+                  value={formData.full_name}
+                  onChange={handleChange}
                   required
                   maxLength={100}
                 />
               </div>
 
               <div className="contact-field">
-                <label htmlFor="contact-email">Email Address *</label>
+                <label htmlFor="contact-email">
+                  Email Address <span className="required-star">*</span>
+                </label>
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
                   placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
                   required
                   maxLength={254}
                 />
@@ -183,17 +310,21 @@ export const ContactUs: React.FC = () => {
                 name="phone"
                 type="tel"
                 placeholder="Enter your phone number"
+                value={formData.phone}
+                onChange={handleChange}
                 maxLength={20}
               />
             </div>
 
             <div className="contact-field">
-              <label htmlFor="contact-subject">How can we help you? *</label>
+              <label htmlFor="contact-subject">
+                How can we help you? <span className="required-star">*</span>
+              </label>
               <select
                 id="contact-subject"
                 name="subject"
-                value={selectedSubject}
-                onChange={(e) => setSelectedSubject(e.target.value)}
+                value={formData.subject}
+                onChange={handleChange}
                 required
               >
                 <option value="" disabled>Select a subject</option>
@@ -208,12 +339,16 @@ export const ContactUs: React.FC = () => {
             </div>
 
             <div className="contact-field">
-              <label htmlFor="contact-message">Your Message *</label>
+              <label htmlFor="contact-message">
+                Your Message <span className="required-star">*</span>
+              </label>
               <textarea
                 id="contact-message"
                 name="message"
                 placeholder="Tell us how we can help you..."
                 rows={5}
+                value={formData.message}
+                onChange={handleChange}
                 required
                 maxLength={2000}
               />
@@ -222,8 +357,12 @@ export const ContactUs: React.FC = () => {
               </span>
             </div>
 
-            <button type="submit" className="contact-submit-btn">
-              Send Message
+            <button
+              type="submit"
+              className="contact-submit-btn"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Sending..." : "Send Message"}
               <span>→</span>
             </button>
 
@@ -232,6 +371,7 @@ export const ContactUs: React.FC = () => {
               information to respond to your inquiry.
             </p>
           </form>
+
         </div>
       </section>
 

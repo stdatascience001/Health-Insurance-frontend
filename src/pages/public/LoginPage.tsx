@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { loginUser, getMicrosoftLoginUrl } from "../../services/auth";
+import { loginUser, setupSuperAdminMFA, verifySuperAdminMFASetup, verifySuperAdminMFA } from "../../services/auth";
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -20,6 +20,11 @@ export const LoginPage: React.FC = () => {
   //show password eye button
   const [showPassword, setShowPassword] = useState(false);
 
+  const [authStep, setAuthStep] = useState<"login" | "setup" | "verify">("login");
+  const [challengeToken, setChallengeToken] = useState("");
+  const [qrCode, setQrCode] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+
   // If already authenticated, redirect to appropriate portal
   React.useEffect(() => {
     if (isAuthenticated) {
@@ -34,10 +39,6 @@ export const LoginPage: React.FC = () => {
       }
     }
   }, [isAuthenticated, isAdmin, navigate]);
-
-  const handleMicrosoftLogin = () => {
-    window.location.href = getMicrosoftLoginUrl();
-  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,7 +56,24 @@ export const LoginPage: React.FC = () => {
         password,
       });
 
-      // Pass token to AuthContext which fetches user profile
+      if ("challenge_token" in res) {
+        setChallengeToken(res.challenge_token);
+
+        if (res.setup_required) {
+          // First-time login: generate Authenticator QR code
+          const setupResponse = await setupSuperAdminMFA(res.challenge_token);
+
+          setQrCode(setupResponse.qr_code);
+          setAuthStep("setup");
+        } else {
+          // Subsequent login: ask for Authenticator code
+          setAuthStep("verify");
+        }
+
+        return;
+      }
+
+      // Customer/Admin authentication
       const loggedInUser = await login(res.access_token);
 
       // Check destination from location.state if user was redirected from protected route
@@ -81,6 +99,41 @@ export const LoginPage: React.FC = () => {
     } catch (err) {
       console.error("Login failed:", err);
       setError(err instanceof Error ? err.message : "Invalid email or password.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  const handleMfaVerification = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    setError("");
+
+    if (!mfaCode.trim()) {
+      setError("Please enter your Authenticator code.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response =
+        authStep === "setup"
+          ? await verifySuperAdminMFASetup(challengeToken, mfaCode)
+          : await verifySuperAdminMFA(challengeToken, mfaCode);
+
+      // Store the Super Admin token through the same mechanism as Admin/Customer
+      await login(response.access_token);
+
+      // Navigate to the shared admin dashboard
+      navigate("/admin/dashboard", { replace: true });
+    } catch (err) {
+      console.error("MFA verification failed:", err);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Authenticator verification failed."
+      );
     } finally {
       setLoading(false);
     }
@@ -117,7 +170,10 @@ export const LoginPage: React.FC = () => {
           </p>
         </div>
 
-        <form className="modal-form" onSubmit={handleSubmit}>
+        <form
+          className="modal-form"
+          onSubmit={authStep === "login" ? handleSubmit : handleMfaVerification}
+        >
           {error && (
             <div className="toast-banner error" style={{ margin: "0 0 0.5rem 0" }}>
               <span>⚠ {error}</span>
@@ -136,6 +192,9 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
           )}
+
+          {authStep === "login" ? (
+            <>
 
           <div className="form-field">
             <label className="form-label">
@@ -185,16 +244,32 @@ export const LoginPage: React.FC = () => {
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                  // Eye icon (password visible)
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                ) : (
+                  // Eye-off icon (password hidden)
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
                     <path d="M3 3l18 18" />
                     <path d="M10.6 10.6a2 2 0 002.8 2.8" />
                     <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4 10 7-0.4 1.3-1.4 2.7-2.7 3.7" />
                     <path d="M6.2 6.2C4.1 7.4 2.6 9.3 2 12c1 3 5 7 10 7 1 0 2-.2 2.9-.5" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-                    <circle cx="12" cy="12" r="3" />
                   </svg>
                 )}
               </button>
@@ -212,50 +287,6 @@ export const LoginPage: React.FC = () => {
               {loading ? "Authenticating..." : "Sign In →"}
             </button>
           </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              margin: "1rem 0",
-              color: "var(--text-muted)",
-              fontSize: "0.8rem",
-            }}
-          >
-            <div style={{ flex: 1, height: "1px", background: "var(--border-subtle)" }} />
-            OR
-            <div style={{ flex: 1, height: "1px", background: "var(--border-subtle)" }} />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleMicrosoftLogin}
-            style={{
-              width: "100%",
-              padding: "12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "10px",
-              background: "#ffffff",
-              color: "#242424",
-              border: "1px solid #d1d5db",
-              borderRadius: "8px",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            <img
-              src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg"
-              alt="Microsoft"
-              width="20"
-              height="20"
-            />
-            Sign in with Microsoft
-          </button>
-
-
           <div
             style={{
               textAlign: "center",
@@ -274,6 +305,67 @@ export const LoginPage: React.FC = () => {
               Register as Customer
             </Link>
           </div>
+            </>
+          ) : (
+            <>
+              <div className="form-field">
+                <h3>
+                  {authStep === "setup"
+                    ? "Set Up Authenticator"
+                    : "Verify Your Identity"}
+                </h3>
+
+                <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                  {authStep === "setup"
+                    ? "Scan this QR code using your Authenticator app."
+                    : "Enter the six-digit code from your Authenticator app."}
+                </p>
+              </div>
+
+              {authStep === "setup" && qrCode && (
+                <div style={{ textAlign: "center", margin: "1rem 0" }}>
+                  <img
+                    src={qrCode}
+                    alt="Authenticator QR Code"
+                    style={{ width: "220px", maxWidth: "100%" }}
+                  />
+                </div>
+              )}
+
+              <div className="form-field">
+                <label className="form-label">
+                  Authenticator Code
+                </label>
+
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Enter 6-digit code"
+                  value={mfaCode}
+                  onChange={(e) =>
+                    setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  autoFocus
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="primary-btn"
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  padding: "12px",
+                }}
+                disabled={loading || mfaCode.length !== 6}
+              >
+                {loading ? "Verifying..." : "Verify & Continue →"}
+              </button>
+            </>
+          )}
         </form>
       </div>
     </div>

@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-
 // Pages
 import { HomePage } from "./pages/public/HomePage";
 import { LoginPage } from "./pages/public/LoginPage";
@@ -39,7 +38,7 @@ function App() {
             <Route
               path="/admin/dashboard"
               element={
-                <ProtectedRoute allowedRoles={["admin"]}>
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminDashboard />
                 </ProtectedRoute>
               }
@@ -47,7 +46,7 @@ function App() {
             <Route
               path="/admin/customers"
               element={
-                <ProtectedRoute allowedRoles={["admin"]}>
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminCustomers />
                 </ProtectedRoute>
               }
@@ -55,7 +54,7 @@ function App() {
             <Route
               path="/admin/plans"
               element={
-                <ProtectedRoute allowedRoles={["admin"]}>
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminPlans />
                 </ProtectedRoute>
               }
@@ -63,7 +62,7 @@ function App() {
             <Route
               path="/admin/applications"
               element={
-                <ProtectedRoute allowedRoles={["admin"]}>
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminApplications />
                 </ProtectedRoute>
               }

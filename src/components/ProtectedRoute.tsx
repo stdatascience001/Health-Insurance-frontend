@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: ("admin" | "customer")[];
+  allowedRoles?: ("admin" | "customer" | "super_admin")[];
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
@@ -54,8 +54,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     if (user.role === "customer") {
       return <Navigate to="/customer/dashboard" replace />;
     }
-    // If logged in as admin trying to access customer page, send to admin dashboard
-    if (user.role === "admin") {
+    // If logged in as admin or super_admin trying to access customer page, send to admin dashboard
+    if (user.role === "admin" || user.role === "super_admin") {
       return <Navigate to="/admin/dashboard" replace />;
     }
     return <Navigate to="/" replace />;
