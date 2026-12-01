@@ -26,6 +26,8 @@ export interface InsuranceApplication {
 
 export interface InsuranceApplicationCreate {
   plan_id: string;
+  coverage_amount: number;
+  premium_frequency: "annual" | "monthly";
   date_of_birth: string;
   gender: string;
   address: string;

@@ -88,10 +88,13 @@ export const updateCustomer = async (
     body: JSON.stringify(data),
   });
 
-  const resData = await response.json().catch(() => ({}));
+  const responseText = await response.text();
+  const resData = responseText ? JSON.parse(responseText) : null;
 
   if (!response.ok) {
-    throw new Error(resData.detail || "Failed to update customer");
+    throw new Error(
+      resData?.detail || "Failed to update customer"
+    );
   }
 
   return resData;

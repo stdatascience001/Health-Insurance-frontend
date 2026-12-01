@@ -51,6 +51,10 @@ export const AdminCustomers: React.FC = () => {
   const [editPhone, setEditPhone] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
 
+  // Delete Customer Modal state
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   //For the pagination 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
@@ -124,7 +128,6 @@ export const AdminCustomers: React.FC = () => {
       };
 
       const res = await updateCustomer(token, editingCustomer.id, payload);
-
       setCustomers((prev) =>
         prev.map((c) => (c.id === editingCustomer.id ? res.customer : c))
       );
@@ -144,25 +147,40 @@ export const AdminCustomers: React.FC = () => {
     }
   };
 
-  const handleDeleteCustomer = async (cust: Customer) => {
-    if (!token) return;
-    const confirmed = window.confirm(
-      `Are you sure you want to remove customer "${cust.full_name}"?`
-    );
-    if (!confirmed) return;
+  const handleDeleteCustomer = (cust: Customer) => {
+    setDeletingCustomer(cust);
+  };
+
+  const confirmDeleteCustomer = async () => {
+    if (!token || !deletingCustomer) return;
 
     try {
+      setDeleting(true);
       setError("");
-      await deleteCustomer(token, cust.id);
-      setCustomers((prev) => prev.filter((c) => c.id !== cust.id));
-      if (selectedCustomer?.id === cust.id) {
+
+      await deleteCustomer(token, deletingCustomer.id);
+
+      setCustomers((prev) =>
+        prev.filter((c) => c.id !== deletingCustomer.id)
+      );
+
+      if (selectedCustomer?.id === deletingCustomer.id) {
         setSelectedCustomer(null);
       }
-      setSuccessToast(`Customer "${cust.full_name}" deleted successfully.`);
+
+      setSuccessToast(
+        `Customer "${deletingCustomer.full_name}" deleted successfully.`
+      );
       setTimeout(() => setSuccessToast(""), 4000);
+
+      setDeletingCustomer(null);
     } catch (err) {
       console.error("Failed to delete customer:", err);
-      setError(err instanceof Error ? err.message : "Failed to delete customer.");
+      setError(
+        err instanceof Error ? err.message : "Failed to delete customer."
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -690,6 +708,111 @@ export const AdminCustomers: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* DELETE CUSTOMER CONFIRMATION MODAL */}
+      {deletingCustomer && (
+        <div
+          className="modal-backdrop"
+          onClick={() => !deleting && setDeletingCustomer(null)}
+        >
+          <div
+            className="modal-card delete-confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-customer-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="delete-confirm-close"
+              aria-label="Close modal"
+              onClick={() => setDeletingCustomer(null)}
+              disabled={deleting}
+            >
+              ✕
+            </button>
+
+            <div className="delete-confirm-icon">
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 9v4" />
+                <path d="M12 17h.01" />
+                <path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0z" />
+              </svg>
+            </div>
+
+            <div className="delete-confirm-content">
+              <span className="delete-confirm-badge">Delete Customer</span>
+
+              <h2 id="delete-customer-title" className="delete-confirm-title">
+                Delete Customer Record?
+              </h2>
+
+              <p className="delete-confirm-desc">
+                You are about to remove this customer from the active directory.
+              </p>
+
+              <div className="delete-confirm-target">
+                <div className="delete-confirm-avatar">
+                  {getInitials(deletingCustomer.full_name)}
+                </div>
+                <div className="delete-confirm-target-info">
+                  <span className="delete-confirm-target-name">
+                    {deletingCustomer.full_name}
+                  </span>
+                  <span className="delete-confirm-target-email">
+                    {deletingCustomer.email}
+                  </span>
+                </div>
+              </div>
+
+              <div className="delete-confirm-warning">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>Please make sure you want to continue before confirming.</span>
+              </div>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setDeletingCustomer(null)}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="delete-confirm-btn"
+                onClick={confirmDeleteCustomer}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Confirm Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}

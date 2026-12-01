@@ -22,6 +22,8 @@ export const ApplicationPage: React.FC = () => {
 
   const [formData, setFormData] = useState<InsuranceApplicationCreate>({
     plan_id: planId,
+    coverage_amount: 0,
+    premium_frequency: "annual",
     date_of_birth: "",
     gender: "",
     address: "",
@@ -45,7 +47,27 @@ export const ApplicationPage: React.FC = () => {
           return;
         }
 
+        const defaultPricingRule =
+          selectedPlan.pricing_rules.find(
+            (rule) => rule.is_active && rule.premium_frequency === "monthly"
+          ) ??
+          selectedPlan.pricing_rules.find(
+            (rule) => rule.is_active && rule.premium_frequency === "annual"
+          );
+
+        if (!defaultPricingRule) {
+          setError("No active pricing configuration is available for this plan.");
+          return;
+        }
+
         setPlan(selectedPlan);
+
+        setFormData((prev) => ({
+          ...prev,
+          plan_id: selectedPlan.id,
+          coverage_amount: Number(defaultPricingRule.coverage_amount),
+          premium_frequency: defaultPricingRule.premium_frequency,
+        }));
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to load insurance plan."
