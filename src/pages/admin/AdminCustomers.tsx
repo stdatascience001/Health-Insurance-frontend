@@ -8,19 +8,6 @@ import {
   type CustomerUpdate,
 } from "../../services/customerservices";
 
-const CUSTOMER_AVATARS = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=160&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160&auto=format&fit=crop&q=80",
-];
-
-function getCustomerAvatar(index: number) {
-  return CUSTOMER_AVATARS[index % CUSTOMER_AVATARS.length];
-}
-
 function getInitials(name: string) {
   if (!name) return "AB";
   return name
@@ -30,6 +17,16 @@ function getInitials(name: string) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+function getAvatarColor(name: string) {
+  if (!name) return "#e0f2f1";
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash % 360);
+  return `hsl(${hue}, 70%, 90%)`;
 }
 
 export const AdminCustomers: React.FC = () => {
@@ -57,7 +54,7 @@ export const AdminCustomers: React.FC = () => {
 
   //For the pagination 
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 5;
+  const pageSize = 10;
 
 
   const loadCustomers = async () => {
@@ -351,8 +348,7 @@ export const AdminCustomers: React.FC = () => {
                   </td>
                 </tr>
               ) : filteredCustomers.length > 0 ? (
-                paginatedCustomers.map((customer, index) => {
-                  const avatarUrl = getCustomerAvatar(index);
+                paginatedCustomers.map((customer) => {
                   return (
                     <tr
                       key={customer.id}
@@ -362,15 +358,7 @@ export const AdminCustomers: React.FC = () => {
                       <td>
                         <div className="customer-profile-cell">
                           <div className="avatar-container">
-                            <img
-                              src={avatarUrl}
-                              alt={customer.full_name}
-                              className="avatar-img"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                            />
-                            <div className="avatar-fallback">{getInitials(customer.full_name)}</div>
+                            <div className="avatar-fallback" style={{ background: getAvatarColor(customer.full_name) }}>{getInitials(customer.full_name)}</div>
                           </div>
                           <div className="customer-names">
                             <span className="customer-name">{customer.full_name}</span>
@@ -547,11 +535,9 @@ export const AdminCustomers: React.FC = () => {
             <div className="drawer-body">
               <div className="drawer-profile-hero">
                 <div className="drawer-avatar-lg">
-                  <img
-                    src={getCustomerAvatar(0)}
-                    alt={selectedCustomer.full_name}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
+                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2.5rem", fontWeight: 700, color: "var(--primary-600)", background: getAvatarColor(selectedCustomer.full_name), borderRadius: "50%" }}>
+                    {getInitials(selectedCustomer.full_name)}
+                  </div>
                 </div>
                 <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.25rem", fontWeight: 800 }}>
                   {selectedCustomer.full_name}

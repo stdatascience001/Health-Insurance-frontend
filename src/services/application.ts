@@ -2,11 +2,26 @@ const API_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").r
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 
+export type ChildInclusionCategory =
+  | "initially_included"
+  | "separately_added";
+
+export interface ChildDependent {
+  full_name: string;
+  date_of_birth: string;
+  gender: string;
+  inclusion_category: ChildInclusionCategory;
+}
+
+
 export interface InsuranceApplication {
   id: string;
   customer_id: string;
   plan_id: string;
   plan_name: string;
+  pricing_rule_id?: string | null;
+  duration_months?: number | null;
+  premium_frequency?: "annual" | "monthly" | null;
   premium_amount: string;
   coverage_amount: string;
   date_of_birth: string;
@@ -22,6 +37,7 @@ export interface InsuranceApplication {
   created_at: string;
   customer_name?: string;
   customer_email?: string;
+  child_dependent?: ChildDependent | null;
 }
 
 export interface InsuranceApplicationCreate {
@@ -36,6 +52,7 @@ export interface InsuranceApplicationCreate {
   nominee_dob?: string | null;
   nominee_phone?: string | null;
   medical_history?: string | null;
+  child_dependent?: ChildDependent | null;
 }
 
 export interface ApplicationReview {
@@ -70,7 +87,14 @@ export const createApplication = async (
   const resData = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(resData.detail || "Failed to submit application");
+    let message = resData.detail || "Failed to submit application";
+    if (Array.isArray(message)) {
+      message = message
+        .map((item: { msg?: string }) => item.msg)
+        .filter(Boolean)
+        .join(", ");
+    }
+    throw new Error(message || "Failed to submit application");
   }
 
   return resData;

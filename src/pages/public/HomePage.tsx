@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getAvailablePlans, type Plan } from "../../services/plans";
 import { PlanDetailsModal } from "../../components/PlanDetailsModal";
 import { useAuth } from "../../context/AuthContext";
@@ -24,6 +24,30 @@ function formatCurrency(amount: number | string) {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+function calculateAgeFromDob(dob: string): number | null {
+  if (!dob) return null;
+
+  const birthDate = new Date(`${dob}T00:00:00`);
+  const today = new Date();
+
+  if (Number.isNaN(birthDate.getTime()) || birthDate > today) {
+    return null;
+  }
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+
+  const hasBirthdayPassed =
+    today.getMonth() > birthDate.getMonth() ||
+    (today.getMonth() === birthDate.getMonth() &&
+      today.getDate() >= birthDate.getDate());
+
+  if (!hasBirthdayPassed) {
+    age--;
+  }
+
+  return age;
 }
 
 /* ---------- Small inline icons ---------- */
@@ -131,7 +155,12 @@ export const HomePage: React.FC = () => {
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isAuthenticated, isAdmin } = useAuth();
+
+  const childDob = searchParams.get("childDob") || "";
+  const childAge = calculateAgeFromDob(childDob);
+  const isChildPlanSearch = Boolean(childDob);
 
   const plansContainerRef = useRef<HTMLDivElement>(null);
   const plansSectionRef = useRef<HTMLElement>(null);
