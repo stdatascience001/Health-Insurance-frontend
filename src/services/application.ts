@@ -22,6 +22,8 @@ export interface InsuranceApplication {
   pricing_rule_id?: string | null;
   duration_months?: number | null;
   premium_frequency?: "annual" | "monthly" | null;
+  primary_premium: string;
+  child_premium: string;
   premium_amount: string;
   coverage_amount: string;
   date_of_birth: string;

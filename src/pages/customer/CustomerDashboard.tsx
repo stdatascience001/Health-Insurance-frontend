@@ -482,8 +482,8 @@ export const CustomerDashboard: React.FC = () => {
                 <tr>
                   <th>Policy Number</th>
                   <th>Plan Name</th>
+                  <th>Premium Breakdown</th>
                   <th>Coverage</th>
-                  <th>Monthly Premium</th>
                   <th>Start Date</th>
                   <th>Valid Until</th>
                   <th>Status</th>
@@ -507,6 +507,44 @@ export const CustomerDashboard: React.FC = () => {
                       <strong style={{ color: "var(--text-main)" }}>
                         {policy.plan_name}
                       </strong>
+                      {policy.child_dependent && (
+                        <div
+                          style={{
+                            fontSize: "0.72rem",
+                            color: "var(--accent-emerald)",
+                            marginTop: "4px",
+                          }}
+                        >
+                          + Child: {policy.child_dependent.full_name}
+                        </div>
+                      )}
+                    </td>
+
+                    <td>
+                      <div style={{ fontSize: "0.85rem" }}>
+                        <div>
+                          <span style={{ color: "var(--text-muted)" }}>Primary: </span>
+                          <strong>{formatCurrency(policy.primary_premium)}</strong>
+                        </div>
+                        {policy.child_dependent && (
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Child: </span>
+                            <strong>{formatCurrency(policy.child_premium)}</strong>
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            marginTop: "4px",
+                            paddingTop: "4px",
+                            borderTop: "1px solid var(--border-light)",
+                          }}
+                        >
+                          <span style={{ color: "var(--text-muted)" }}>Total: </span>
+                          <strong style={{ color: "var(--accent-emerald)" }}>
+                            {formatCurrency(policy.premium_amount)}
+                          </strong>
+                        </div>
+                      </div>
                     </td>
 
                     <td>
@@ -518,10 +556,6 @@ export const CustomerDashboard: React.FC = () => {
                       >
                         {formatCurrency(policy.coverage_amount)}
                       </span>
-                    </td>
-
-                    <td>
-                      {formatCurrency(policy.premium_amount)} / mo
                     </td>
 
                     <td>
@@ -934,8 +968,7 @@ export const CustomerDashboard: React.FC = () => {
               <thead>
                 <tr>
                   <th>Plan</th>
-                  <th>Nominee</th>
-                  <th>Monthly Premium</th>
+                  <th>Premium Breakdown</th>
                   <th>Coverage</th>
                   <th>Submitted On</th>
                   <th>Status</th>
@@ -949,22 +982,45 @@ export const CustomerDashboard: React.FC = () => {
                       <strong style={{ color: "var(--text-main)" }}>
                         {app.plan_name}
                       </strong>
+                      {app.child_dependent && (
+                        <div
+                          style={{
+                            fontSize: "0.72rem",
+                            color: "var(--accent-emerald)",
+                            marginTop: "4px",
+                          }}
+                        >
+                          + Child: {app.child_dependent.full_name}
+                        </div>
+                      )}
                     </td>
 
                     <td>
-                      <div>{app.nominee_name}</div>
-
-                      <span
-                        style={{
-                          fontSize: "0.75rem",
-                          color: "var(--text-muted)",
-                        }}
-                      >
-                        ({app.nominee_relationship})
-                      </span>
+                      <div style={{ fontSize: "0.85rem" }}>
+                        <div>
+                          <span style={{ color: "var(--text-muted)" }}>Primary: </span>
+                          <strong>{formatCurrency(app.primary_premium)}</strong>
+                        </div>
+                        {app.child_dependent && (
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Child: </span>
+                            <strong>{formatCurrency(app.child_premium)}</strong>
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            marginTop: "4px",
+                            paddingTop: "4px",
+                            borderTop: "1px solid var(--border-light)",
+                          }}
+                        >
+                          <span style={{ color: "var(--text-muted)" }}>Total: </span>
+                          <strong style={{ color: "var(--accent-emerald)" }}>
+                            {formatCurrency(app.premium_amount)}
+                          </strong>
+                        </div>
+                      </div>
                     </td>
-
-                    <td>{formatCurrency(app.premium_amount)}</td>
 
                     <td>{formatCurrency(app.coverage_amount)}</td>
 

@@ -344,7 +344,12 @@ export const AdminApplications: React.FC = () => {
             }}
           >
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              <input
+              <div className="search-box">
+                <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
                 type="text"
                 className="form-input"
                 placeholder="Search applicant or plan..."
@@ -352,6 +357,7 @@ export const AdminApplications: React.FC = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 style={{ width: "260px" }}
               />
+              </div>
 
               <div style={{ display: "flex", gap: "6px" }}>
                 {["All", "Pending", "Approved", "Rejected"].map((st) => (
@@ -403,24 +409,26 @@ export const AdminApplications: React.FC = () => {
               <p>No insurance applications match your filters.</p>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="custom-table">
-                <thead>
+            <div className="table-responsive" style={{ maxHeight: "600px", overflowY: "auto", width: "100%" }}>
+              <table className="custom-table" style={{ borderCollapse: "separate", borderSpacing: "0", width: "100%" }}>
+                <thead style={{ position: "sticky", top: 0, zIndex: 10, background: "#ffffff" }}>
                   <tr>
-                    <th>Applicant / Customer</th>
-                    <th>Plan</th>
-                    <th>Monthly Premium</th>
-                    <th>Coverage</th>
-                    <th>Submitted On</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: "right" }}>Actions</th>
+                    <th style={{ padding: "12px 16px" }}>Applicant / Customer</th>
+                    <th style={{ padding: "12px 16px" }}>Plan</th>
+                    <th style={{ padding: "12px 16px" }}>Monthly Premium</th>
+                    <th style={{ padding: "12px 16px" }}>Coverage</th>
+                    <th style={{ padding: "12px 16px" }}>DOB / Gender</th>
+                    <th style={{ padding: "12px 16px" }}>Nominee</th>
+                    <th style={{ padding: "12px 16px" }}>Submitted On</th>
+                    <th style={{ padding: "12px 16px" }}>Status</th>
+                    <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {filteredApplications.map((app) => (
                     <tr key={app.id}>
-                      <td>
+                      <td style={{ padding: "12px 16px" }}>
                         <strong
                           style={{
                             color: "var(--text-main)",
@@ -439,15 +447,15 @@ export const AdminApplications: React.FC = () => {
                         </span>
                       </td>
 
-                      <td>
+                      <td style={{ padding: "12px 16px" }}>
                         <strong style={{ color: "var(--text-main)" }}>
                           {app.plan_name}
                         </strong>
                       </td>
 
-                      <td>{formatCurrency(app.premium_amount)}</td>
+                      <td style={{ padding: "12px 16px" }}>{formatCurrency(app.premium_amount)}</td>
 
-                      <td>
+                      <td style={{ padding: "12px 16px" }}>
                         <span
                           style={{
                             color: "var(--accent-emerald)",
@@ -458,13 +466,29 @@ export const AdminApplications: React.FC = () => {
                         </span>
                       </td>
 
-                      <td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <div style={{ fontSize: "0.85rem" }}>
+                          <div style={{ color: "var(--text-main)" }}>{app.date_of_birth}</div>
+                          <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "capitalize" }}>
+                            {app.gender}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td style={{ padding: "12px 16px" }}>
+                        <div style={{ fontSize: "0.85rem" }}>
+                          <div style={{ color: "var(--text-main)", fontWeight: 600 }}>{app.nominee_name}</div>
+                          <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{app.nominee_relationship}</div>
+                        </div>
+                      </td>
+
+                      <td style={{ padding: "12px 16px" }}>
                         {app.created_at
                           ? new Date(app.created_at).toLocaleDateString()
                           : "—"}
                       </td>
 
-                      <td>
+                      <td style={{ padding: "12px 16px" }}>
                         {app.status === "pending" && (
                           <span
                             style={{
@@ -477,7 +501,7 @@ export const AdminApplications: React.FC = () => {
                               border: "1px solid #fde68a",
                             }}
                           >
-                            ● Pending
+                            Pending
                           </span>
                         )}
 
@@ -493,7 +517,7 @@ export const AdminApplications: React.FC = () => {
                               border: "1px solid #bbf7d0",
                             }}
                           >
-                            ✓ Approved
+                            Approved
                           </span>
                         )}
 
@@ -510,13 +534,13 @@ export const AdminApplications: React.FC = () => {
                                 border: "1px solid #fecaca",
                               }}
                             >
-                              ✕ Rejected
+                              Rejected
                             </span>
                           </div>
                         )}
                       </td>
 
-                      <td style={{ textAlign: "right" }}>
+                      <td style={{ padding: "12px 16px", textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: "6px" }}>
                           <button
                             type="button"
@@ -646,15 +670,20 @@ export const AdminApplications: React.FC = () => {
               marginBottom: "1.5rem",
             }}
           >
-            <input
-              type="text"
-              className="form-input"
-              placeholder="Search policy number, customer, plan..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ width: "320px" }}
-            />
-
+            <div className="search-box">
+              <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Search policy number, customer, plan..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  style={{ width: "320px" }}
+                  />
+                  </div>
             <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
               Total Issued: {filteredPolicies.length}
             </span>
@@ -673,17 +702,17 @@ export const AdminApplications: React.FC = () => {
               <p>No active policies found.</p>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="custom-table">
-                <thead>
+            <div className="table-responsive" style={{ maxHeight: "600px", overflowY: "auto", width: "100%" }}>
+              <table className="custom-table" style={{ borderCollapse: "separate", borderSpacing: "0", width: "100%" }}>
+                <thead style={{ position: "sticky", top: 0, zIndex: 10, background: "#ffffff" }}>
                   <tr>
-                    <th>Policy Number</th>
-                    <th>Customer</th>
-                    <th>Plan Name</th>
-                    <th>Coverage Limit</th>
-                    <th>Monthly Premium</th>
-                    <th>Term Dates</th>
-                    <th>Status</th>
+                    <th style={{ padding: "12px 16px" }}>Policy Number</th>
+                    <th style={{ padding: "12px 16px" }}>Customer</th>
+                    <th style={{ padding: "12px 16px" }}>Plan Name</th>
+                    <th style={{ padding: "12px 16px" }}>Coverage Limit</th>
+                    <th style={{ padding: "12px 16px" }}>Monthly Premium</th>
+                    <th style={{ padding: "12px 16px" }}>Term Dates</th>
+                    <th style={{ padding: "12px 16px" }}>Status</th>
                   </tr>
                 </thead>
 
@@ -749,7 +778,7 @@ export const AdminApplications: React.FC = () => {
                             border: "1px solid #bbf7d0",
                           }}
                         >
-                          ● Active
+                          Active
                         </span>
                       </td>
                     </tr>
@@ -770,7 +799,7 @@ export const AdminApplications: React.FC = () => {
           <div
             className="modal-card"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: "560px" }}
+            style={{ maxWidth: "700px" }}
           >
             <div className="modal-header-banner">
               <div className="modal-header-top">
@@ -794,158 +823,260 @@ export const AdminApplications: React.FC = () => {
 
             <div
               style={{
-                padding: "1.75rem",
+                padding: "1.5rem",
                 display: "flex",
                 flexDirection: "column",
-                gap: "1.25rem",
+                gap: "1rem",
               }}
             >
-              <div className="drawer-info-grid">
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Date of Birth</span>
-                  <span className="drawer-info-val">
-                    {inspectingApp.date_of_birth}
+              {/* Premium Breakdown - Horizontal */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(4, 1fr)",
+                  gap: "1rem",
+                  padding: "1rem",
+                  background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
+                  borderRadius: "8px",
+                  border: "1px solid #e2e8f0",
+                }}
+              >
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Primary</span>
+                  <span style={{ fontSize: "1rem", fontWeight: 700, color: "#1e293b" }}>
+                    {formatCurrency(inspectingApp.primary_premium)}
                   </span>
                 </div>
-
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Gender</span>
-                  <span
-                    className="drawer-info-val"
-                    style={{ textTransform: "capitalize" }}
-                  >
-                    {inspectingApp.gender}
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Child</span>
+                  <span style={{ fontSize: "1rem", fontWeight: 700, color: "#1e293b" }}>
+                    {formatCurrency(inspectingApp.child_premium)}
                   </span>
                 </div>
-
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Nominee Name</span>
-                  <span className="drawer-info-val">
-                    {inspectingApp.nominee_name}
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Total</span>
+                  <span style={{ fontSize: "1rem", fontWeight: 700, color: "#059669" }}>
+                    {formatCurrency(inspectingApp.premium_amount)}
                   </span>
                 </div>
-
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Relationship</span>
-                  <span className="drawer-info-val">
-                    {inspectingApp.nominee_relationship}
-                  </span>
-                </div>
-
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Nominee DOB</span>
-                  <span className="drawer-info-val">
-                    {inspectingApp.nominee_dob || "—"}
-                  </span>
-                </div>
-
-                <div className="drawer-info-item">
-                  <span className="drawer-info-label">Nominee Phone</span>
-                  <span className="drawer-info-val">
-                    {inspectingApp.nominee_phone || "—"}
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Coverage</span>
+                  <span style={{ fontSize: "1rem", fontWeight: 700, color: "#1e293b" }}>
+                    {formatCurrency(inspectingApp.coverage_amount)}
                   </span>
                 </div>
               </div>
 
-              <div>
-                <span className="drawer-info-label">Residential Address</span>
-                <p
-                  style={{
-                    margin: "4px 0 0",
-                    fontSize: "0.88rem",
-                    color: "var(--text-main)",
-                  }}
-                >
-                  {inspectingApp.address}
-                </p>
-              </div>
-
-              <div>
-                <span className="drawer-info-label">
-                  Medical History / Disclosures
-                </span>
-                <p
-                  style={{
-                    margin: "4px 0 0",
-                    fontSize: "0.88rem",
-                    color: "var(--text-main)",
-                    background: "var(--bg-subtle)",
-                    padding: "10px",
-                    borderRadius: "var(--radius-sm)",
-                  }}
-                >
-                  {inspectingApp.medical_history || "No prior conditions stated."}
-                </p>
-              </div>
-
-              {inspectingApp.rejection_reason && (
+              {/* Child Dependent - Horizontal */}
+              {inspectingApp.child_dependent && (
                 <div
                   style={{
-                    background: "#fef2f2",
-                    border: "1px solid #fecaca",
-                    padding: "10px",
-                    borderRadius: "var(--radius-sm)",
-                    color: "#b91c1c",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(4, 1fr)",
+                    gap: "1rem",
+                    padding: "1rem",
+                    background: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)",
+                    borderRadius: "8px",
+                    border: "1px solid #bbf7d0",
                   }}
                 >
-                  <strong>Rejection Reason:</strong>{" "}
-                  {inspectingApp.rejection_reason}
+                  <div>
+                    <span style={{ fontSize: "0.7rem", color: "#15803d", display: "block" }}>Child Name</span>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b" }}>
+                      {inspectingApp.child_dependent.full_name}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.7rem", color: "#15803d", display: "block" }}>DOB</span>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b" }}>
+                      {inspectingApp.child_dependent.date_of_birth}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.7rem", color: "#15803d", display: "block" }}>Gender</span>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b", textTransform: "capitalize" }}>
+                      {inspectingApp.child_dependent.gender}
+                    </span>
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.7rem", color: "#15803d", display: "block" }}>Category</span>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b", textTransform: "capitalize" }}>
+                      {inspectingApp.child_dependent.inclusion_category.replace(/_/g, " ")}
+                    </span>
+                  </div>
                 </div>
               )}
 
+              {/* Applicant Details - Horizontal */}
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                  marginTop: "0.5rem",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(4, 1fr)",
+                  gap: "1rem",
+                  padding: "1rem",
+                  background: "#ffffff",
+                  borderRadius: "8px",
+                  border: "1px solid #e2e8f0",
                 }}
               >
-                <button
-                  type="button"
-                  className="secondary-btn"
-                  onClick={() => setInspectingApp(null)}
-                >
-                  Close
-                </button>
-
-                {inspectingApp.status === "pending" && (
-                  <>
-                    <button
-                      type="button"
-                      className="primary-btn"
-                      style={{
-                        background: "#059669",
-                        borderColor: "#059669",
-                      }}
-                      onClick={() => {
-                        const app = inspectingApp;
-                        setInspectingApp(null);
-                        setApprovingApp(app);
-                      }}
-                    >
-                      Approve & Issue Policy
-                    </button>
-
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      style={{
-                        color: "#dc2626",
-                        borderColor: "#fecaca",
-                      }}
-                      onClick={() => {
-                        const app = inspectingApp;
-                        setInspectingApp(null);
-                        setRejectingApp(app);
-                        setRejectionReason("");
-                      }}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>DOB</span>
+                  <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b" }}>
+                    {inspectingApp.date_of_birth}
+                  </span>
+                </div>
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Gender</span>
+                  <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b", textTransform: "capitalize" }}>
+                    {inspectingApp.gender}
+                  </span>
+                </div>
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Status</span>
+                  <span
+                    style={{
+                      fontSize: "0.85rem",
+                      fontWeight: 700,
+                      padding: "2px 8px",
+                      borderRadius: "4px",
+                      textTransform: "capitalize",
+                      color:
+                        inspectingApp.status === "approved"
+                          ? "#059669"
+                          : inspectingApp.status === "rejected"
+                            ? "#dc2626"
+                            : inspectingApp.status === "pending"
+                              ? "#d97706"
+                              : "#64748b",
+                      background:
+                        inspectingApp.status === "approved"
+                          ? "#dcfce7"
+                          : inspectingApp.status === "rejected"
+                            ? "#fee2e2"
+                            : inspectingApp.status === "pending"
+                              ? "#fef3c7"
+                              : "#f1f5f9",
+                    }}
+                  >
+                    {inspectingApp.status}
+                  </span>
+                </div>
+                <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Nominee</span>
+                  <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#1e293b" }}>
+                    {inspectingApp.nominee_name}
+                  </span>
+                </div>
               </div>
+
+              {/* Address & Medical - Horizontal */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "1rem",
+                }}
+              >
+                <div
+                  style={{
+                    padding: "1rem",
+                    background: "#ffffff",
+                    borderRadius: "8px",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block", marginBottom: "4px" }}>Address</span>
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "#334155", lineHeight: "1.4" }}>
+                    {inspectingApp.address}
+                  </p>
+                </div>
+                <div
+                  style={{
+                    padding: "1rem",
+                    background: "#ffffff",
+                    borderRadius: "8px",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block", marginBottom: "4px" }}>Medical History</span>
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "#334155", lineHeight: "1.4" }}>
+                    {inspectingApp.medical_history || "None stated"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Rejection Reason */}
+              {inspectingApp.rejection_reason && (
+                <div
+                  style={{
+                    padding: "1rem",
+                    background: "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)",
+                    border: "1px solid #fecaca",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <span style={{ fontSize: "0.7rem", color: "#991b1b", display: "block", marginBottom: "4px" }}>Rejection Reason</span>
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "#7f1d1d", lineHeight: "1.4" }}>
+                    {inspectingApp.rejection_reason}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+                marginTop: "0.5rem",
+                padding: "0 1.5rem 1.5rem",
+              }}
+            >
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setInspectingApp(null)}
+              >
+                Close
+              </button>
+
+              {inspectingApp.status === "pending" && (
+                <>
+                  <button
+                    type="button"
+                    className="primary-btn"
+                    style={{
+                      background: "#059669",
+                      borderColor: "#059669",
+                    }}
+                    onClick={() => {
+                      const app = inspectingApp;
+                      setInspectingApp(null);
+                      setApprovingApp(app);
+                    }}
+                  >
+                    Approve & Issue Policy
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    style={{
+                      color: "#dc2626",
+                      borderColor: "#fecaca",
+                    }}
+                    onClick={() => {
+                      const app = inspectingApp;
+                      setInspectingApp(null);
+                      setRejectingApp(app);
+                      setRejectionReason("");
+                    }}
+                  >
+                    Reject
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

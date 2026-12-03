@@ -826,7 +826,7 @@ export const ApplicationPage: React.FC = () => {
                     <span className="app-optional-badge">Optional</span>
                   </h2>
                   <p className="app-section-subtitle">
-                    Children aged 0–5 years can be included in family insurance. Children aged 6 years or above require a separate insurance plan.
+                    Children aged 0–5 years can be included under Parent insurance. Children aged 6 years or above require a separate insurance plan.
                   </p>
                 </div>
               </div>
@@ -1290,7 +1290,7 @@ export const ApplicationPage: React.FC = () => {
             )}
 
             <div className="app-summary-trust">
-              <span>
+              <span style={{"fontStyle":"italic", "fontWeight":"800"}}>
                 Your application is reviewed by our insurance team before policy issuance.
               </span>
             </div>

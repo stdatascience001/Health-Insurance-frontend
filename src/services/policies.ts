@@ -7,6 +7,8 @@ export interface Policy {
   customer_id: string;
   plan_id: string;
   plan_name: string;
+  primary_premium: string;
+  child_premium: string;
   premium_amount: string;
   coverage_amount: string;
   start_date: string;
@@ -15,6 +17,12 @@ export interface Policy {
   created_at: string | null;
   customer_name?: string | null;
   customer_email?: string | null;
+  child_dependent?: {
+    full_name: string;
+    date_of_birth: string;
+    gender: string;
+    inclusion_category: "initially_included" | "separately_added";
+  } | null;
 }
 //Policy cancellation Request
 export interface PolicyCancellationRequest {
