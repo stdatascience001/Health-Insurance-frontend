@@ -768,7 +768,7 @@ export const AdminPlans: React.FC = () => {
                 <th>Sum Insured</th>
                 <th>Duration</th>
                 <th>Catalog Status</th>
-                <th style={{ textAlign: "right" }}>Actions</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
               </tr>
             </thead>
 

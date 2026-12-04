@@ -12,7 +12,7 @@ function formatCurrency(amount: number | string) {
 
   if (!Number.isFinite(value)) return "—";
 
-  return new Intl.NumberFormat("en-IN", { 
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
@@ -119,12 +119,7 @@ export const CustomerDashboard: React.FC = () => {
         reason: cancellationReason,
         additional_comments: additionalComments.trim() || undefined,
       });
-
-      setPendingCancellationPolicyIds((prev) =>
-        prev.includes(selectedPolicy.id)
-          ? prev
-          : [...prev, selectedPolicy.id]
-      );
+      await loadData();
 
       setCancellationMessage(
         `Cancellation request submitted successfully for policy ${selectedPolicy.policy_number}.`
@@ -567,13 +562,17 @@ export const CustomerDashboard: React.FC = () => {
                     </td>
 
                     <td>
-                      <span className="status-badge status-active">
-                        <span className="status-dot"></span>
-                        Active
+                      <span
+                        className={`status-badge ${policy.status === "active"
+                          ? "status-active"
+                          : "status-cancelled"
+                          }`}
+                      >
+                        {policy.status === "active" ? "Active" : "Cancelled"}
                       </span>
                     </td>
                     <td>
-                      {pendingCancellationPolicyIds.includes(policy.id) ? (
+                      {policy.cancellation_request?.status === "pending" ? (
                         <span
                           style={{
                             background: "#fef3c7",
@@ -587,6 +586,59 @@ export const CustomerDashboard: React.FC = () => {
                           }}
                         >
                           Request Pending
+                        </span>
+                      ) : policy.cancellation_request?.status === "rejected" ? (
+                        <div>
+                          <span
+                            style={{
+                              background: "#fef2f2",
+                              color: "#b91c1c",
+                              padding: "5px 10px",
+                              borderRadius: "12px",
+                              fontWeight: 700,
+                              fontSize: "0.75rem",
+                              border: "1px solid #fecaca",
+                            }}
+                          >
+                            Request Rejected
+                          </span>
+
+                          {policy.cancellation_request.admin_remarks && (
+                            <div
+                              style={{
+                                fontSize: "0.75rem",
+                                color: "var(--text-muted)",
+                                marginTop: "6px",
+                                maxWidth: "180px",
+                                whiteSpace: "normal",
+                              }}
+                            >
+                              Admin Remarks: {policy.cancellation_request.admin_remarks}
+                            </div>
+                          )}
+
+                          {policy.status === "active" && (
+                            <button
+                              type="button"
+                              className="secondary-btn"
+                              style={{
+                                marginTop: "8px",
+                                fontSize: "0.75rem",
+                                padding: "5px 8px",
+                              }}
+                              onClick={() => {
+                                setCancellationError("");
+                                setCancellationMessage("");
+                                setSelectedPolicy(policy);
+                              }}
+                            >
+                              Request Again
+                            </button>
+                          )}
+                        </div>
+                      ) : policy.cancellation_request?.status === "approved" ? (
+                        <span style={{ color: "#15803d", fontWeight: 700 }}>
+                          Cancellation Approved
                         </span>
                       ) : policy.status === "active" ? (
                         <button
@@ -608,7 +660,9 @@ export const CustomerDashboard: React.FC = () => {
                           Request Cancellation
                         </button>
                       ) : (
-                        <span style={{ color: "var(--text-muted)" }}>Under Review...</span>
+                        <span style={{ color: "var(--text-muted)" }}>
+                          No Action Available
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -1043,7 +1097,7 @@ export const CustomerDashboard: React.FC = () => {
                             border: "1px solid #fde68a",
                           }}
                         >
-                          ● Under Review
+                          Under Review
                         </span>
                       )}
 
@@ -1059,7 +1113,7 @@ export const CustomerDashboard: React.FC = () => {
                             border: "1px solid #bbf7d0",
                           }}
                         >
-                          ✓ Approved
+                          Approved
                         </span>
                       )}
 
@@ -1076,7 +1130,7 @@ export const CustomerDashboard: React.FC = () => {
                               border: "1px solid #fecaca",
                             }}
                           >
-                            ✕ Rejected
+                            Rejected
                           </span>
 
                           {app.rejection_reason && (

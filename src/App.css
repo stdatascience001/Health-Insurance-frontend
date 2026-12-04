@@ -556,6 +556,8 @@
   border-radius: var(--radius-full);
   font-size: 0.72rem;
   font-weight: 700;
+  color: #2c2929;
+  background: rgba(248, 110, 110, 0.884);
 }
 
 .status-pill.active {
@@ -565,10 +567,9 @@
 
 .status-pill.active::before {
   content: '';
-  width: 6px;
+  width: 2px;
   height: 6px;
   border-radius: 50%;
-  background: #22c55e;
 }
 
 .id-badge {

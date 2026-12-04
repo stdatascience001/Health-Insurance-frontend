@@ -187,13 +187,13 @@ export const AdminDashboard: React.FC = () => {
       case "approved":
         return (
           <span className="admin-status-badge approved">
-            ✓ Approved
+             Approved
           </span>
         );
       case "rejected":
         return (
           <span className="admin-status-badge rejected">
-            ✕ Rejected
+             Rejected
           </span>
         );
       default:

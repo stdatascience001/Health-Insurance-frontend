@@ -279,7 +279,7 @@ export const AdminApplications: React.FC = () => {
                 fontWeight: 800,
               }}
             >
-              {pendingCount} pending
+              {pendingCount} Pending on this page
             </span>
           )}
         </button>
@@ -421,7 +421,7 @@ export const AdminApplications: React.FC = () => {
                     <th style={{ padding: "12px 16px" }}>Nominee</th>
                     <th style={{ padding: "12px 16px" }}>Submitted On</th>
                     <th style={{ padding: "12px 16px" }}>Status</th>
-                    <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
+                    <th style={{ padding: "12px 16px", textAlign: "center" }}>Actions</th>
                   </tr>
                 </thead>
 

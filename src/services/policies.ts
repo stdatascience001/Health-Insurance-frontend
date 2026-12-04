@@ -23,6 +23,15 @@ export interface Policy {
     gender: string;
     inclusion_category: "initially_included" | "separately_added";
   } | null;
+  cancellation_request?: {
+    id: string;
+    status: "pending" | "approved" | "rejected";
+    reason: string;
+    additional_comments?: string | null;
+    admin_remarks?: string | null;
+    requested_at?: string | null;
+    reviewed_at?: string | null;
+  } | null;
 }
 //Policy cancellation Request
 export interface PolicyCancellationRequest {
