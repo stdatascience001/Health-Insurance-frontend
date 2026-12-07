@@ -2671,15 +2671,31 @@
   color: #6366f1;
 }
 
+.metric-icon-box.amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.workspace-badge.amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
 /* Operational Workspaces Grid */
 .admin-workspaces-section {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.25rem;
   margin-bottom: 2rem;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1200px) {
+  .admin-workspaces-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
   .admin-workspaces-section {
     grid-template-columns: 1fr;
   }

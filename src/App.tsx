@@ -10,6 +10,7 @@ import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { AdminCustomers } from "./pages/admin/AdminCustomers";
 import { AdminPlans } from "./pages/admin/AdminPlans";
 import { AdminApplications } from "./pages/admin/AdminApplications";
+import { AdminDiseases } from "./pages/admin/AdminDiseases";
 import { CustomerDashboard } from "./pages/customer/CustomerDashboard";
 import { ContactUs } from "./pages/public/ContactUs"
 import { ApplicationPage } from "./pages/customer/ApplicationPage";
@@ -64,6 +65,14 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminApplications />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/diseases"
+              element={
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
+                  <AdminDiseases />
                 </ProtectedRoute>
               }
             />

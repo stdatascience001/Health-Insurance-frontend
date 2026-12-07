@@ -168,6 +168,9 @@ export const Navbar: React.FC = () => {
               <Link to="/admin/applications" className={`nav-button ${location.pathname === "/admin/applications" ? "active" : ""}`} style={{ textDecoration: "none" }}>
                 <span>Applications</span>
               </Link>
+              <Link to="/admin/diseases" className={`nav-button ${location.pathname === "/admin/diseases" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+                <span>Diseases</span>
+              </Link>
             </>
           )}
 

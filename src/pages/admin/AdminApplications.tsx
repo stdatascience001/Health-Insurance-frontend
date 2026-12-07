@@ -757,7 +757,38 @@ export const AdminApplications: React.FC = () => {
                         </span>
                       </td>
 
-                      <td>{formatCurrency(p.premium_amount)} / mo</td>
+                      <td>
+                        <div style={{ fontSize: "0.85rem" }}>
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Primary: </span>
+                            <strong>{formatCurrency(p.primary_premium)}</strong>
+                          </div>
+                          {p.child_dependent && (
+                            <div>
+                              <span style={{ color: "var(--text-muted)" }}>Child: </span>
+                              <strong>{formatCurrency(p.child_premium)}</strong>
+                            </div>
+                          )}
+                          {p.disease_premium && Number(p.disease_premium) > 0 && (
+                            <div>
+                              <span style={{ color: "var(--text-muted)" }}>Disease: </span>
+                              <strong>{formatCurrency(p.disease_premium)}</strong>
+                            </div>
+                          )}
+                          <div
+                            style={{
+                              marginTop: "4px",
+                              paddingTop: "4px",
+                              borderTop: "1px solid var(--border-light)",
+                            }}
+                          >
+                            <span style={{ color: "var(--text-muted)" }}>Total: </span>
+                            <strong style={{ color: "var(--accent-emerald)" }}>
+                              {formatCurrency(p.premium_amount)}
+                            </strong>
+                          </div>
+                        </div>
+                      </td>
 
                       <td>
                         <span style={{ fontSize: "0.82rem" }}>
@@ -833,7 +864,7 @@ export const AdminApplications: React.FC = () => {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(4, 1fr)",
+                  gridTemplateColumns: "repeat(5, 1fr)",
                   gap: "1rem",
                   padding: "1rem",
                   background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
@@ -854,6 +885,14 @@ export const AdminApplications: React.FC = () => {
                   </span>
                 </div>
                 <div>
+                  <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Disease</span>
+                  <span style={{ fontSize: "1rem", fontWeight: 700, color: "#d97706" }}>
+                    {inspectingApp.disease_premium && Number(inspectingApp.disease_premium) > 0
+                      ? formatCurrency(inspectingApp.disease_premium)
+                      : "—"}
+                  </span>
+                </div>
+                <div>
                   <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>Total</span>
                   <span style={{ fontSize: "1rem", fontWeight: 700, color: "#059669" }}>
                     {formatCurrency(inspectingApp.premium_amount)}
@@ -866,6 +905,76 @@ export const AdminApplications: React.FC = () => {
                   </span>
                 </div>
               </div>
+
+              {/* Declared Diseases */}
+              {inspectingApp.diseases && inspectingApp.diseases.length > 0 && (
+                <div
+                  style={{
+                    padding: "1rem",
+                    background: "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
+                    borderRadius: "8px",
+                    border: "1px solid #fde68a",
+                  }}
+                >
+                  <span style={{ fontSize: "0.7rem", color: "#92400e", display: "block", marginBottom: "8px", fontWeight: 700 }}>
+                    Declared Pre-existing Conditions ({inspectingApp.diseases.length})
+                  </span>
+
+                  {/* Configured Diseases */}
+                  {inspectingApp.diseases.filter(d => !d.is_other_disease).length > 0 && (
+                    <div style={{ marginBottom: "12px" }}>
+                      <span style={{ fontSize: "0.7rem", color: "#92400e", display: "block", marginBottom: "6px", fontWeight: 600 }}>
+                        From Master List ({inspectingApp.diseases.filter(d => !d.is_other_disease).length})
+                      </span>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                        {inspectingApp.diseases.filter(d => !d.is_other_disease).map((disease) => (
+                          <span
+                            key={disease.id}
+                            style={{
+                              background: "#ffffff",
+                              color: "#92400e",
+                              padding: "4px 10px",
+                              borderRadius: "12px",
+                              fontSize: "0.8rem",
+                              fontWeight: 600,
+                              border: "1px solid #fde68a",
+                            }}
+                          >
+                            {disease.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Other Diseases */}
+                  {inspectingApp.diseases.filter(d => d.is_other_disease).length > 0 && (
+                    <div>
+                      <span style={{ fontSize: "0.7rem", color: "#92400e", display: "block", marginBottom: "6px", fontWeight: 600 }}>
+                        Customer-Entered ({inspectingApp.diseases.filter(d => d.is_other_disease).length})
+                      </span>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                        {inspectingApp.diseases.filter(d => d.is_other_disease).map((disease, index) => (
+                          <span
+                            key={`other-${index}`}
+                            style={{
+                              background: "#fef3c7",
+                              color: "#92400e",
+                              padding: "4px 10px",
+                              borderRadius: "12px",
+                              fontSize: "0.8rem",
+                              fontWeight: 600,
+                              border: "1px solid #fde68a",
+                            }}
+                          >
+                            {disease.other_disease_description || disease.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Child Dependent - Horizontal */}
               {inspectingApp.child_dependent && (

@@ -13,6 +13,7 @@ import {
   type InsuranceApplication,
   type InsuranceApplicationCreate,
 } from "../../services/application";
+import { getActiveDiseases, type Disease } from "../../services/diseases";
 
 function calculateAgeFromDob(dob: string): number | null {
   if (!dob) return null;
@@ -124,6 +125,32 @@ export const ApplicationPage: React.FC = () => {
     date_of_birth: "",
     gender: "",
   });
+
+  // Disease selection state
+  const [diseases, setDiseases] = useState<Disease[]>([]);
+  const [selectedDiseaseIds, setSelectedDiseaseIds] = useState<string[]>([]);
+  const [loadingDiseases, setLoadingDiseases] = useState(false);
+  const [otherDiseaseSelected, setOtherDiseaseSelected] = useState(false);
+  const [otherDiseaseDescription, setOtherDiseaseDescription] = useState("");
+
+  // Fetch available diseases
+  useEffect(() => {
+    if (!token) return;
+
+    const fetchDiseases = async () => {
+      try {
+        setLoadingDiseases(true);
+        const diseasesData = await getActiveDiseases(token);
+        setDiseases(diseasesData);
+      } catch (err) {
+        console.error("Failed to fetch diseases:", err);
+      } finally {
+        setLoadingDiseases(false);
+      }
+    };
+
+    fetchDiseases();
+  }, [token]);
 
   // Fetch the selected plan
   useEffect(() => {
@@ -409,6 +436,29 @@ export const ApplicationPage: React.FC = () => {
         };
       }
     }
+    // Validate medical history vs disease selection
+    const medicalHistoryLower = formData.medical_history?.trim().toLowerCase() || "";
+    const hasNoneInMedicalHistory = medicalHistoryLower === "none";
+    const hasSelectedDiseases = selectedDiseaseIds.length > 0 || otherDiseaseSelected;
+
+    if (hasNoneInMedicalHistory && hasSelectedDiseases) {
+      setError(
+        "You cannot select 'No pre-existing conditions' and also declare specific medical conditions. Please either remove 'None' from medical history or uncheck the selected conditions."
+      );
+      return;
+    }
+
+    // Validate other disease description
+    if (otherDiseaseSelected && !otherDiseaseDescription.trim()) {
+      setError("Please describe your medical condition when 'Other disease' is selected.");
+      return;
+    }
+
+    if (otherDiseaseDescription.length > 500) {
+      setError("Other disease description cannot exceed 500 characters.");
+      return;
+    }
+
     try {
       setSubmitting(true);
       setError("");
@@ -422,6 +472,8 @@ export const ApplicationPage: React.FC = () => {
         nominee_phone: formData.nominee_phone?.trim() || null,
         medical_history: formData.medical_history?.trim() || null,
         child_dependent: childDependentPayload,
+        disease_ids: selectedDiseaseIds,
+        other_disease_description: otherDiseaseSelected ? otherDiseaseDescription.trim() : null,
       });
 
       setSubmittedApplication(res.application);
@@ -1121,12 +1173,15 @@ export const ApplicationPage: React.FC = () => {
                     ? "active"
                     : ""
                     }`}
-                  onClick={() =>
+                  onClick={() => {
                     setFormData((prev) => ({
                       ...prev,
                       medical_history: "None",
-                    }))
-                  }
+                    }));
+                    setSelectedDiseaseIds([]);
+                    setOtherDiseaseSelected(false);
+                    setOtherDiseaseDescription("");
+                  }}
                 >
                   No pre-existing conditions
                 </button>
@@ -1140,6 +1195,159 @@ export const ApplicationPage: React.FC = () => {
                 rows={4}
                 placeholder="Mention any existing medical conditions, regular medications, or past surgeries. If none, type 'None'."
               />
+            </div>
+
+            {/* Disease Declaration */}
+            <div className="app-field" style={{ marginTop: "1.5rem" }}>
+              <div className="app-label">
+                <label>
+                  Do you have any pre-existing medical conditions?
+                </label>
+                <span className="app-label-hint">
+                  Select all that apply. Each disease adds 2% to your premium.
+                </span>
+              </div>
+
+              {loadingDiseases ? (
+                <div style={{ padding: "1rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                  Loading available conditions...
+                </div>
+              ) : diseases.length === 0 ? (
+                <div style={{ padding: "1rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                  No pre-existing conditions are currently available for selection.
+                </div>
+              ) : (
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+                  gap: "10px",
+                  marginTop: "10px"
+                }}>
+                  {diseases.map((disease) => (
+                    <label
+                      key={disease.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        padding: "10px 12px",
+                        border: "1px solid var(--border-light)",
+                        borderRadius: "8px",
+                        cursor: "pointer",
+                        background: selectedDiseaseIds.includes(disease.id)
+                          ? "var(--primary-50, #f0f9ff)"
+                          : "#ffffff",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedDiseaseIds.includes(disease.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedDiseaseIds([...selectedDiseaseIds, disease.id]);
+                          } else {
+                            setSelectedDiseaseIds(selectedDiseaseIds.filter(id => id !== disease.id));
+                          }
+                        }}
+                        style={{ width: "16px", height: "16px" }}
+                      />
+                      <span style={{ fontSize: "0.9rem", color: "var(--text-main)" }}>
+                        {disease.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {/* Other Disease Option */}
+              <div style={{ marginTop: "12px" }}>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "10px 12px",
+                    border: "1px solid var(--border-light)",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    background: otherDiseaseSelected
+                      ? "var(--primary-50, #f0f9ff)"
+                      : "#ffffff",
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={otherDiseaseSelected}
+                    onChange={(e) => {
+                      setOtherDiseaseSelected(e.target.checked);
+                      if (!e.target.checked) {
+                        setOtherDiseaseDescription("");
+                      }
+                    }}
+                    style={{ width: "16px", height: "16px" }}
+                  />
+                  <span style={{ fontSize: "0.9rem", color: "var(--text-main)" }}>
+                    Other disease (not listed above)
+                  </span>
+                </label>
+
+                {otherDiseaseSelected && (
+                  <div style={{ marginTop: "8px" }}>
+                    <textarea
+                      value={otherDiseaseDescription}
+                      onChange={(e) => setOtherDiseaseDescription(e.target.value)}
+                      placeholder="Please describe your medical condition (max 500 characters)"
+                      rows={3}
+                      maxLength={500}
+                      className="app-textarea"
+                      style={{ width: "100%" }}
+                    />
+                    <div style={{
+                      fontSize: "0.75rem",
+                      color: "var(--text-muted)",
+                      marginTop: "4px",
+                      textAlign: "right"
+                    }}>
+                      {otherDiseaseDescription.length}/500 characters
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {(selectedDiseaseIds.length > 0 || otherDiseaseSelected) && (
+                <div style={{
+                  marginTop: "12px",
+                  padding: "10px 12px",
+                  background: "var(--bg-subtle)",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  color: "var(--text-muted)"
+                }}>
+                  {selectedDiseaseIds.length + (otherDiseaseSelected ? 1 : 0)} condition{(selectedDiseaseIds.length + (otherDiseaseSelected ? 1 : 0)) > 1 ? "s" : ""} selected
+                  {selectedDiseaseIds.length > 0 && (
+                    <span style={{ marginLeft: "8px", color: "var(--accent-amber)" }}>
+                      (+{selectedDiseaseIds.length * 2}% premium added)
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Conflict Warning */}
+              {formData.medical_history?.trim().toLowerCase() === "none" && (selectedDiseaseIds.length > 0 || otherDiseaseSelected) && (
+                <div style={{
+                  marginTop: "12px",
+                  padding: "10px 12px",
+                  background: "#fef2f2",
+                  border: "1px solid #fecaca",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  color: "#b91c1c"
+                }}>
+                  ⚠ You have selected specific conditions but also marked "No pre-existing conditions" in medical history. Please resolve this before submitting.
+                </div>
+              )}
             </div>
           </section>
 

@@ -445,6 +445,27 @@ export const AdminDashboard: React.FC = () => {
             <span>→</span>
           </Link>
         </div>
+
+        <div className="admin-workspace-card">
+          <div className="admin-workspace-top">
+            <div className="metric-icon-box amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <span className="workspace-badge amber">Medical</span>
+          </div>
+
+          <h3 className="admin-workspace-title">Disease Management</h3>
+          <p className="admin-workspace-desc">
+            Manage the master list of pre-existing medical conditions available for customer declarations. Add, activate, or deactivate diseases.
+          </p>
+
+          <Link to="/admin/diseases" className="admin-workspace-link">
+            <span>Manage Diseases</span>
+            <span>→</span>
+          </Link>
+        </div>
       </div>
 
       {/* POLICY CANCELLATION REQUESTS MANAGEMENT */}

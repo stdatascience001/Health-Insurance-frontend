@@ -9,6 +9,7 @@ export interface Policy {
   plan_name: string;
   primary_premium: string;
   child_premium: string;
+  disease_premium: string;
   premium_amount: string;
   coverage_amount: string;
   start_date: string;
@@ -23,6 +24,7 @@ export interface Policy {
     gender: string;
     inclusion_category: "initially_included" | "separately_added";
   } | null;
+  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null }[];
   cancellation_request?: {
     id: string;
     status: "pending" | "approved" | "rejected";

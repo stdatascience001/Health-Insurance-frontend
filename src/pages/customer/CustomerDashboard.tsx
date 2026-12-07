@@ -38,6 +38,9 @@ export const CustomerDashboard: React.FC = () => {
   const [pendingCancellationPolicyIds, setPendingCancellationPolicyIds] =
     useState<string[]>([]);
 
+  // Tab state
+  const [activeTab, setActiveTab] = useState<"policies" | "applications">("policies");
+
   // Feedback State
   const [error, setError] = useState("");
 
@@ -223,107 +226,74 @@ export const CustomerDashboard: React.FC = () => {
       )}
 
       {/* METRICS STRIP */}
-      <div className="metrics-strip" style={{ marginBottom: "1.75rem" }}>
-
-        {/* ACTIVE POLICIES */}
+      <div className="metrics-strip" style={{ marginBottom: "1.5rem" }}>
         <div className="metric-strip-card">
           <div className="metric-icon-box emerald">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
           </div>
-
           <div className="metric-strip-info">
             <span className="metric-strip-label">Active Policies</span>
-            <span className="metric-strip-value">
-              {loadingData ? "..." : activePolicyCount}
-            </span>
-            <span className="metric-strip-sub">
-              Active coverage plans
-            </span>
+            <span className="metric-strip-value">{loadingData ? "..." : activePolicyCount}</span>
           </div>
         </div>
-
-        {/* PENDING APPLICATIONS */}
         <div className="metric-strip-card">
           <div className="metric-icon-box teal">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
           </div>
-
           <div className="metric-strip-info">
-            <span className="metric-strip-label">
-              Pending Applications
-            </span>
-            <span className="metric-strip-value">
-              {loadingData ? "..." : pendingCount}
-            </span>
-            <span className="metric-strip-sub">
-              Awaiting review
-            </span>
-          </div>
-        </div>
-
-        {/* ACCOUNT STATUS */}
-        <div className="metric-strip-card">
-          <div className="metric-icon-box blue">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-
-          <div className="metric-strip-info">
-            <span className="metric-strip-label">
-              Account Status
-            </span>
-            <span
-              className="metric-strip-value"
-              style={{
-                fontSize: "1.2rem",
-                color: "var(--accent-emerald)",
-              }}
-            >
-              Verified
-            </span>
-            <span className="metric-strip-sub">
-              Individual policyholder
-            </span>
+            <span className="metric-strip-label">Pending</span>
+            <span className="metric-strip-value">{loadingData ? "..." : pendingCount}</span>
           </div>
         </div>
       </div>
 
-      {/* ACTIVE POLICIES SECTION */}
+      {/* TABS */}
+      <div style={{ display: "flex", gap: "8px", marginBottom: "1rem", borderBottom: "1px solid var(--border-light)", paddingBottom: "12px" }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab("policies")}
+          style={{
+            padding: "8px 16px",
+            background: activeTab === "policies" ? "var(--primary-100)" : "transparent",
+            color: activeTab === "policies" ? "var(--primary-700)" :"var(--text-muted)",
+            border: "none",
+            borderRadius: "8px",
+            fontWeight: 600,
+            fontSize: "0.9rem",
+            cursor: "pointer",
+          }}
+        >
+          Active Policies ({activePolicyCount})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("applications")}
+          style={{
+            padding: "8px 16px",
+            background: activeTab === "applications" ? "var(--primary-100)" : "transparent",
+            color: activeTab === "applications" ? "var(--primary-700)" : "var(--text-muted)",
+            border: "none",
+            borderRadius: "8px",
+            fontWeight: 600,
+            fontSize: "0.9rem",
+            cursor: "pointer",
+          }}
+        >
+          Applications ({pendingCount})
+        </button>
+      </div>
+
+      {activeTab === "policies" && (
       <div
         className="content-card"
         style={{
-          padding: "1.75rem",
-          marginBottom: "1.75rem",
+          padding: "1rem",
+          marginBottom: "1rem",
         }}
       >
         <div
@@ -466,7 +436,7 @@ export const CustomerDashboard: React.FC = () => {
           <div
             className="table-container"
             style={{
-              maxHeight: "280px",
+              maxHeight: "500px",
               overflowY: "auto",
               overflowX: "auto",
               borderRadius: "8px",
@@ -513,6 +483,20 @@ export const CustomerDashboard: React.FC = () => {
                           + Child: {policy.child_dependent.full_name}
                         </div>
                       )}
+                      {policy.diseases && policy.diseases.length > 0 && (
+                        <div
+                          style={{
+                            fontSize: "0.72rem",
+                            color: "var(--accent-amber)",
+                            marginTop: "4px",
+                          }}
+                        >
+                          + {policy.diseases.length} condition{policy.diseases.length > 1 ? "s" : ""}
+                          {policy.diseases.some(d => d.is_other_disease) && (
+                            <span style={{ color: "var(--text-muted)" }}> (incl. other)</span>
+                          )}
+                        </div>
+                      )}
                     </td>
 
                     <td>
@@ -525,6 +509,12 @@ export const CustomerDashboard: React.FC = () => {
                           <div>
                             <span style={{ color: "var(--text-muted)" }}>Child: </span>
                             <strong>{formatCurrency(policy.child_premium)}</strong>
+                          </div>
+                        )}
+                        {policy.disease_premium && Number(policy.disease_premium) > 0 && (
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Disease: </span>
+                            <strong>{formatCurrency(policy.disease_premium)}</strong>
                           </div>
                         )}
                         <div
@@ -672,7 +662,7 @@ export const CustomerDashboard: React.FC = () => {
           </div>
         )}
       </div>
-
+      )}
 
       {/* POLICY CANCELLATION MODAL */}
       {selectedPolicy && (
@@ -919,7 +909,8 @@ export const CustomerDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* SUBMITTED APPLICATIONS SECTION */}
+      {activeTab === "applications" && (
+      <>
       <div
         className="content-card"
         style={{
@@ -1012,7 +1003,7 @@ export const CustomerDashboard: React.FC = () => {
           <div
             className="table-responsive"
             style={{
-              maxHeight: "280px",
+              maxHeight: "500px",
               overflowY: "auto",
               overflowX: "auto",
               borderRadius: "8px",
@@ -1047,6 +1038,20 @@ export const CustomerDashboard: React.FC = () => {
                           + Child: {app.child_dependent.full_name}
                         </div>
                       )}
+                      {app.diseases && app.diseases.length > 0 && (
+                        <div
+                          style={{
+                            fontSize: "0.72rem",
+                            color: "var(--accent-amber)",
+                            marginTop: "4px",
+                          }}
+                        >
+                          + {app.diseases.length} condition{app.diseases.length > 1 ? "s" : ""}
+                          {app.diseases.some(d => d.is_other_disease) && (
+                            <span style={{ color: "var(--text-muted)" }}> (incl. other)</span>
+                          )}
+                        </div>
+                      )}
                     </td>
 
                     <td>
@@ -1059,6 +1064,12 @@ export const CustomerDashboard: React.FC = () => {
                           <div>
                             <span style={{ color: "var(--text-muted)" }}>Child: </span>
                             <strong>{formatCurrency(app.child_premium)}</strong>
+                          </div>
+                        )}
+                        {app.disease_premium && Number(app.disease_premium) > 0 && (
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Disease: </span>
+                            <strong>{formatCurrency(app.disease_premium)}</strong>
                           </div>
                         )}
                         <div
@@ -1154,6 +1165,8 @@ export const CustomerDashboard: React.FC = () => {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 };

@@ -24,6 +24,7 @@ export interface InsuranceApplication {
   premium_frequency?: "annual" | "monthly" | null;
   primary_premium: string;
   child_premium: string;
+  disease_premium: string;
   premium_amount: string;
   coverage_amount: string;
   date_of_birth: string;
@@ -40,6 +41,7 @@ export interface InsuranceApplication {
   customer_name?: string;
   customer_email?: string;
   child_dependent?: ChildDependent | null;
+  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null }[];
 }
 
 export interface InsuranceApplicationCreate {
@@ -55,6 +57,8 @@ export interface InsuranceApplicationCreate {
   nominee_phone?: string | null;
   medical_history?: string | null;
   child_dependent?: ChildDependent | null;
+  disease_ids?: string[];
+  other_disease_description?: string | null;
 }
 
 export interface ApplicationReview {
