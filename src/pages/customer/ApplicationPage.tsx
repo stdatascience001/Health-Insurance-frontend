@@ -1204,7 +1204,7 @@ export const ApplicationPage: React.FC = () => {
                   Do you have any pre-existing medical conditions?
                 </label>
                 <span className="app-label-hint">
-                  Select all that apply. Each disease adds 2% to your premium.
+                  Select all that apply. Each disease adds 2% to your premium.Declared Conditions
                 </span>
               </div>
 

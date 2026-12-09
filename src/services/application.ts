@@ -41,7 +41,7 @@ export interface InsuranceApplication {
   customer_name?: string;
   customer_email?: string;
   child_dependent?: ChildDependent | null;
-  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null }[];
+  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null; waiting_period_months: number }[];
 }
 
 export interface InsuranceApplicationCreate {

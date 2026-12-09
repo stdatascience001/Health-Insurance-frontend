@@ -491,10 +491,19 @@ export const CustomerDashboard: React.FC = () => {
                             marginTop: "4px",
                           }}
                         >
-                          + {policy.diseases.length} condition{policy.diseases.length > 1 ? "s" : ""}
-                          {policy.diseases.some(d => d.is_other_disease) && (
-                            <span style={{ color: "var(--text-muted)" }}> (incl. other)</span>
-                          )}
+                          <div style={{ fontWeight: 600, marginBottom: "2px" }}>
+                            Declared Conditions ({policy.diseases.length}):
+                          </div>
+                          {policy.diseases.map((d, idx) => (
+                            <div key={idx} style={{ marginLeft: "8px" }}>
+                              • {d.name} – {d.waiting_period_months} Months
+                              {d.is_other_disease && d.other_disease_description && (
+                                <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
+                                  ({d.other_disease_description})
+                                </span>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       )}
                     </td>
@@ -980,8 +989,8 @@ export const CustomerDashboard: React.FC = () => {
             <p
               style={{
                 fontSize: "0.88rem",
-                color: "var(--text-muted)",
                 margin: "0 0 1rem",
+                color: "var(--text-muted)",
               }}
             >
               You have not submitted any insurance applications yet.
@@ -1046,10 +1055,19 @@ export const CustomerDashboard: React.FC = () => {
                             marginTop: "4px",
                           }}
                         >
-                          + {app.diseases.length} condition{app.diseases.length > 1 ? "s" : ""}
-                          {app.diseases.some(d => d.is_other_disease) && (
-                            <span style={{ color: "var(--text-muted)" }}> (incl. other)</span>
-                          )}
+                          <div style={{ fontWeight: 600, marginBottom: "2px" }}>
+                            Declared Conditions ({app.diseases.length}):
+                          </div>
+                          {app.diseases.map((d, idx) => (
+                            <div key={idx} style={{ marginLeft: "8px" }}>
+                              • {d.name} – {d.waiting_period_months} Months
+                              {d.is_other_disease && d.other_disease_description && (
+                                <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
+                                  ({d.other_disease_description})
+                                </span>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       )}
                     </td>

@@ -940,7 +940,7 @@ export const AdminApplications: React.FC = () => {
                               border: "1px solid #fde68a",
                             }}
                           >
-                            {disease.name}
+                            {disease.name} – {disease.waiting_period_months} Months
                           </span>
                         ))}
                       </div>
@@ -967,7 +967,7 @@ export const AdminApplications: React.FC = () => {
                               border: "1px solid #fde68a",
                             }}
                           >
-                            {disease.other_disease_description || disease.name}
+                            {disease.other_disease_description || disease.name} – {disease.waiting_period_months} Months
                           </span>
                         ))}
                       </div>

@@ -4,6 +4,7 @@ import {
   getAllDiseases,
   createDisease,
   updateDiseaseStatus,
+  updateDiseaseWaitingPeriod,
   type Disease,
 } from "../../services/diseases";
 
@@ -17,10 +18,16 @@ export const AdminDiseases: React.FC = () => {
 
   // Add disease form state
   const [newDiseaseName, setNewDiseaseName] = useState("");
+  const [newDiseaseWaitingPeriod, setNewDiseaseWaitingPeriod] = useState("");
   const [addingDisease, setAddingDisease] = useState(false);
 
   // Status update state
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  // Edit waiting period state
+  const [editingDiseaseId, setEditingDiseaseId] = useState<string | null>(null);
+  const [editWaitingPeriod, setEditWaitingPeriod] = useState("");
+  const [updatingWaitingPeriod, setUpdatingWaitingPeriod] = useState(false);
 
   const loadDiseases = async () => {
     if (!token) return;
@@ -48,8 +55,15 @@ export const AdminDiseases: React.FC = () => {
     if (!token) return;
 
     const trimmedName = newDiseaseName.trim();
+    const waitingPeriod = parseInt(newDiseaseWaitingPeriod, 10);
+
     if (!trimmedName) {
       setError("Disease name cannot be empty.");
+      return;
+    }
+
+    if (isNaN(waitingPeriod) || waitingPeriod < 0) {
+      setError("Waiting period must be a non-negative integer.");
       return;
     }
 
@@ -58,8 +72,9 @@ export const AdminDiseases: React.FC = () => {
       setError("");
       setSuccessMessage("");
 
-      await createDisease(token, { name: trimmedName });
+      await createDisease(token, { name: trimmedName, waiting_period_months: waitingPeriod });
       setNewDiseaseName("");
+      setNewDiseaseWaitingPeriod("");
       setSuccessMessage("Disease added successfully.");
       await loadDiseases();
     } catch (err) {
@@ -90,6 +105,46 @@ export const AdminDiseases: React.FC = () => {
       );
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleEditWaitingPeriod = (disease: Disease) => {
+    setEditingDiseaseId(disease.id);
+    setEditWaitingPeriod(String(disease.waiting_period_months));
+  };
+
+  const handleCancelEdit = () => {
+    setEditingDiseaseId(null);
+    setEditWaitingPeriod("");
+  };
+
+  const handleUpdateWaitingPeriod = async (diseaseId: string) => {
+    if (!token) return;
+
+    const waitingPeriod = parseInt(editWaitingPeriod, 10);
+
+    if (isNaN(waitingPeriod) || waitingPeriod < 0) {
+      setError("Waiting period must be a non-negative integer.");
+      return;
+    }
+
+    try {
+      setUpdatingWaitingPeriod(true);
+      setError("");
+      setSuccessMessage("");
+
+      await updateDiseaseWaitingPeriod(token, diseaseId, waitingPeriod);
+      setSuccessMessage("Waiting period updated successfully.");
+      setEditingDiseaseId(null);
+      setEditWaitingPeriod("");
+      await loadDiseases();
+    } catch (err) {
+      console.error("Failed to update waiting period:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to update waiting period."
+      );
+    } finally {
+      setUpdatingWaitingPeriod(false);
     }
   };
 
@@ -272,10 +327,24 @@ export const AdminDiseases: React.FC = () => {
             />
           </div>
 
+          <div className="form-field" style={{ minWidth: "180px" }}>
+            <label className="form-label">Waiting Period (in Months)</label>
+            <input
+              type="number"
+              className="form-input"
+              value={newDiseaseWaitingPeriod}
+              onChange={(e) => setNewDiseaseWaitingPeriod(e.target.value)}
+              placeholder="e.g. 24"
+              min="0"
+              required
+              disabled={addingDisease}
+            />
+          </div>
+
           <button
             type="submit"
             className="primary-btn"
-            disabled={addingDisease || !newDiseaseName.trim()}
+            disabled={addingDisease || !newDiseaseName.trim() || !newDiseaseWaitingPeriod.trim()}
           >
             {addingDisease ? "Adding..." : "Add Disease"}
           </button>
@@ -344,6 +413,7 @@ export const AdminDiseases: React.FC = () => {
               <thead>
                 <tr>
                   <th>Disease Name</th>
+                  <th>Waiting Period</th>
                   <th>Status</th>
                   <th>Created On</th>
                   <th style={{ textAlign: "center" }}>Actions</th>
@@ -357,6 +427,71 @@ export const AdminDiseases: React.FC = () => {
                       <strong style={{ color: "var(--text-main)" }}>
                         {disease.name}
                       </strong>
+                    </td>
+
+                    <td>
+                      {editingDiseaseId === disease.id ? (
+                        <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                          <input
+                            type="number"
+                            value={editWaitingPeriod}
+                            onChange={(e) => setEditWaitingPeriod(e.target.value)}
+                            min="0"
+                            style={{
+                              width: "80px",
+                              padding: "4px 8px",
+                              border: "1px solid var(--border-light)",
+                              borderRadius: "4px",
+                              fontSize: "0.85rem",
+                            }}
+                            disabled={updatingWaitingPeriod}
+                          />
+                          <button
+                            type="button"
+                            className="primary-btn"
+                            style={{
+                              padding: "4px 8px",
+                              fontSize: "0.75rem",
+                            }}
+                            onClick={() => handleUpdateWaitingPeriod(disease.id)}
+                            disabled={updatingWaitingPeriod}
+                          >
+                            {updatingWaitingPeriod ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            style={{
+                              padding: "4px 8px",
+                              fontSize: "0.75rem",
+                            }}
+                            onClick={handleCancelEdit}
+                            disabled={updatingWaitingPeriod}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <span style={{ fontWeight: 600, color: "var(--text-main)" }}>
+                            {disease.waiting_period_months} Months
+                          </span>
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            style={{
+                              padding: "3px 8px",
+                              fontSize: "0.72rem",
+                              color: "var(--primary-700)",
+                              borderColor: "var(--primary-200)",
+                            }}
+                            onClick={() => handleEditWaitingPeriod(disease)}
+                            disabled={updatingId === disease.id}
+                          >
+                            Edit
+                          </button>
+                        </div>
+                      )}
                     </td>
 
                     <td>
@@ -412,7 +547,7 @@ export const AdminDiseases: React.FC = () => {
                             : {}),
                         }}
                         onClick={() => handleToggleStatus(disease)}
-                        disabled={updatingId === disease.id}
+                        disabled={updatingId === disease.id || editingDiseaseId === disease.id}
                       >
                         {updatingId === disease.id
                           ? "Updating..."

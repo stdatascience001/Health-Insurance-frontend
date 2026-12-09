@@ -3,12 +3,14 @@ const API_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").r
 export interface Disease {
   id: string;
   name: string;
+  waiting_period_months: number;
   is_active: boolean;
   created_at: string;
 }
 
 export interface DiseaseCreate {
   name: string;
+  waiting_period_months: number;
 }
 
 // Customer: Get active diseases for application form
@@ -88,6 +90,33 @@ export const updateDiseaseStatus = async (
 
   if (!response.ok) {
     throw new Error(resData.detail || "Failed to update disease status");
+  }
+
+  return resData;
+};
+
+// Admin: Update disease waiting period
+export const updateDiseaseWaitingPeriod = async (
+  token: string,
+  diseaseId: string,
+  waitingPeriodMonths: number
+): Promise<Disease> => {
+  const response = await fetch(
+    `${API_URL}/admin/diseases/${diseaseId}/waiting-period`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ waiting_period_months: waitingPeriodMonths }),
+    }
+  );
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Failed to update disease waiting period");
   }
 
   return resData;

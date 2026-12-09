@@ -24,7 +24,7 @@ export interface Policy {
     gender: string;
     inclusion_category: "initially_included" | "separately_added";
   } | null;
-  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null }[];
+  diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null; waiting_period_months: number }[];
   cancellation_request?: {
     id: string;
     status: "pending" | "approved" | "rejected";
