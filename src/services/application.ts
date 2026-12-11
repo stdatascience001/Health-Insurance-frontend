@@ -13,6 +13,12 @@ export interface ChildDependent {
   inclusion_category: ChildInclusionCategory;
 }
 
+export interface FamilyMember {
+  full_name: string;
+  date_of_birth: string;
+  gender: string;
+  relationship_type: string;
+}
 
 export interface InsuranceApplication {
   id: string;
@@ -57,6 +63,7 @@ export interface InsuranceApplicationCreate {
   nominee_phone?: string | null;
   medical_history?: string | null;
   child_dependent?: ChildDependent | null;
+  family_members?: FamilyMember[];
   disease_ids?: string[];
   other_disease_description?: string | null;
 }
@@ -65,7 +72,6 @@ export interface ApplicationReview {
   status: "approved" | "rejected";
   rejection_reason?: string | null;
 }
-
 
 //Pagination application
 export interface PaginatedApplications {

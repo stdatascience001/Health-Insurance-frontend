@@ -10,6 +10,7 @@ import {
   createApplication,
   type ChildDependent,
   type ChildInclusionCategory,
+  type FamilyMember,
   type InsuranceApplication,
   type InsuranceApplicationCreate,
 } from "../../services/application";
@@ -87,6 +88,17 @@ function getChildInclusionCategory(
 
 const RELATIONSHIP_QUICK_PICKS = ["Spouse", "Parent", "Child", "Sibling"];
 
+const FAMILY_RELATIONSHIP_OPTIONS = [
+  { value: "father", label: "Father" },
+  { value: "mother", label: "Mother" },
+  { value: "spouse", label: "Spouse" },
+  { value: "son", label: "Son" },
+  { value: "daughter", label: "Daughter" },
+  { value: "brother", label: "Brother" },
+  { value: "sister", label: "Sister" },
+  { value: "other", label: "Other" },
+];
+
 export const ApplicationPage: React.FC = () => {
   const { token } = useAuth();
   const navigate = useNavigate();
@@ -124,6 +136,16 @@ export const ApplicationPage: React.FC = () => {
     full_name: "",
     date_of_birth: "",
     gender: "",
+  });
+
+  //Family Dependent
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+
+  const createEmptyFamilyMember = (): FamilyMember => ({
+    full_name: "",
+    date_of_birth: "",
+    gender: "",
+    relationship_type: "",
   });
 
   // Disease selection state
@@ -367,6 +389,31 @@ export const ApplicationPage: React.FC = () => {
     }));
   };
 
+  const handleFamilyMemberChange = (
+    index: number,
+    field: keyof FamilyMember,
+    value: string
+  ) => {
+    setFamilyMembers((prev) =>
+      prev.map((member, i) =>
+        i === index ? { ...member, [field]: value } : member
+      )
+    );
+  };
+
+  const addFamilyMember = () => {
+    setFamilyMembers((prev) => [
+      ...prev,
+      createEmptyFamilyMember(),
+    ]);
+  };
+
+  const removeFamilyMember = (index: number) => {
+    setFamilyMembers((prev) =>
+      prev.filter((_, i) => i !== index)
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -436,6 +483,39 @@ export const ApplicationPage: React.FC = () => {
         };
       }
     }
+    // Validate family members
+    const isFamilyPlan = plan.plan_type?.toLowerCase() === "family";
+
+    if (isFamilyPlan) {
+      if (familyMembers.length < 2) {
+        setError("Please add at least 2 family members.");
+        return;
+      }
+
+      for (let i = 0; i < familyMembers.length; i++) {
+        const member = familyMembers[i];
+
+        if (member.full_name.trim().length < 2) {
+          setError(`Please enter a valid name for Family Member ${i + 1}.`);
+          return;
+        }
+
+        if (!member.date_of_birth || new Date(member.date_of_birth) >= new Date()) {
+          setError(`Please enter a valid date of birth for Family Member ${i + 1}.`);
+          return;
+        }
+
+        if (!member.gender) {
+          setError(`Please select gender for Family Member ${i + 1}.`);
+          return;
+        }
+
+        if (!member.relationship_type) {
+          setError(`Please select relationship for Family Member ${i + 1}.`);
+          return;
+        }
+      }
+    }
     // Validate medical history vs disease selection
     const medicalHistoryLower = formData.medical_history?.trim().toLowerCase() || "";
     const hasNoneInMedicalHistory = medicalHistoryLower === "none";
@@ -472,6 +552,12 @@ export const ApplicationPage: React.FC = () => {
         nominee_phone: formData.nominee_phone?.trim() || null,
         medical_history: formData.medical_history?.trim() || null,
         child_dependent: childDependentPayload,
+        family_members: isFamilyPlan ? familyMembers.map((member) => ({
+          full_name: member.full_name.trim(),
+          date_of_birth: member.date_of_birth,
+          gender: member.gender,
+          relationship_type: member.relationship_type,
+        })) : [],
         disease_ids: selectedDiseaseIds,
         other_disease_description: otherDiseaseSelected ? otherDiseaseDescription.trim() : null,
       });
@@ -531,7 +617,7 @@ export const ApplicationPage: React.FC = () => {
             {error || "No insurance plan was selected for this application."}
           </p>
           <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
-            <Link to="/" className="primary-btn" style={{ textDecoration: "none" }}>
+            <Link to="/plans" className="primary-btn" style={{ textDecoration: "none" }}>
               Browse Available Plans
             </Link>
             <button
@@ -550,7 +636,7 @@ export const ApplicationPage: React.FC = () => {
   return (
     <div className="main-content application-page">
       <div className="app-breadcrumb-row">
-        <Link to="/" className="app-back-link">
+        <Link to="/plans" className="app-back-link">
           ← Back to Plans
         </Link>
       </div>
@@ -1013,7 +1099,7 @@ export const ApplicationPage: React.FC = () => {
                       className="primary-btn"
                       onClick={() =>
                         navigate(
-                          `/?childDob=${encodeURIComponent(childDependent.date_of_birth)}`
+                          `/plans?childDob=${encodeURIComponent(childDependent.date_of_birth)}`
                         )
                       }
                     >
@@ -1024,6 +1110,110 @@ export const ApplicationPage: React.FC = () => {
               </div>
             )}
           </section>
+
+          {/* SECTION: FAMILY MEMBERS */}
+          {plan?.plan_type?.toLowerCase() === "family" && (
+            <section id="section-family" className="app-section-card">
+
+              <div className="app-section-header">
+                <div>
+                  <h2 className="app-section-title">Family Members</h2>
+                  <p className="app-section-subtitle">
+                    Add the family members who will be covered under this policy.
+                  </p>
+                </div>
+              </div>
+
+              {familyMembers.map((member, index) => (
+                <div key={index} className="app-child-panel">
+
+                  <div className="app-section-header">
+                    <h3>Family Member {index + 1}</h3>
+
+                    <button
+                      type="button"
+                      onClick={() => removeFamilyMember(index)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div className="app-field">
+                    <label className="app-label">Full Name</label>
+                    <input
+                      type="text"
+                      className="app-input"
+                      value={member.full_name}
+                      onChange={(e) =>
+                        handleFamilyMemberChange(index, "full_name", e.target.value)
+                      }
+                      placeholder="Enter full name"
+                    />
+                  </div>
+
+                  <div className="app-field">
+                    <label className="app-label">Date of Birth</label>
+                    <input
+                      type="date"
+                      className="app-input"
+                      value={member.date_of_birth}
+                      onChange={(e) =>
+                        handleFamilyMemberChange(index, "date_of_birth", e.target.value)
+                      }
+                    />
+                  </div>
+
+                  <div className="app-field">
+                    <label className="app-label">Gender</label>
+                    <select
+                      className="app-input"
+                      value={member.gender}
+                      onChange={(e) =>
+                        handleFamilyMemberChange(index, "gender", e.target.value)
+                      }
+                    >
+                      <option value="">Select Gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="app-field">
+                    <label className="app-label">Relationship with Applicant</label>
+                    <select
+                      className="app-input"
+                      value={member.relationship_type}
+                      onChange={(e) =>
+                        handleFamilyMemberChange(
+                          index,
+                          "relationship_type",
+                          e.target.value
+                        )
+                      }
+                    >
+                      <option value="">Select Relationship</option>
+
+                      {FAMILY_RELATIONSHIP_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={addFamilyMember}
+              >
+                + Add Family Member
+              </button>
+
+            </section>
+          )}
 
           {/* SECTION 3: NOMINEE INFORMATION */}
           <section id="section-nominee" className="app-section-card">
@@ -1498,7 +1688,7 @@ export const ApplicationPage: React.FC = () => {
             )}
 
             <div className="app-summary-trust">
-              <span style={{"fontStyle":"italic", "fontWeight":"800"}}>
+              <span style={{ "fontStyle": "italic", "fontWeight": "800" }}>
                 Your application is reviewed by our insurance team before policy issuance.
               </span>
             </div>
@@ -1715,7 +1905,7 @@ export const ApplicationPage: React.FC = () => {
                   View My Dashboard →
                 </button>
                 <Link
-                  to="/"
+                  to="/plans"
                   className="secondary-btn"
                   style={{
                     width: "100%",

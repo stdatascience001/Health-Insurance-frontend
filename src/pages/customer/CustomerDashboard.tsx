@@ -260,7 +260,7 @@ export const CustomerDashboard: React.FC = () => {
           style={{
             padding: "8px 16px",
             background: activeTab === "policies" ? "var(--primary-100)" : "transparent",
-            color: activeTab === "policies" ? "var(--primary-700)" :"var(--text-muted)",
+            color: activeTab === "policies" ? "var(--primary-700)" : "var(--text-muted)",
             border: "none",
             borderRadius: "8px",
             fontWeight: 600,
@@ -289,388 +289,388 @@ export const CustomerDashboard: React.FC = () => {
       </div>
 
       {activeTab === "policies" && (
-      <div
-        className="content-card"
-        style={{
-          padding: "1rem",
-          marginBottom: "1rem",
-        }}
-      >
         <div
+          className="content-card"
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: "1.25rem",
-            gap: "12px",
-            flexWrap: "wrap",
+            padding: "1rem",
+            marginBottom: "1rem",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
-            }}
-          >
-            <div className="metric-icon-box emerald">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-            </div>
-
-            <div>
-              <h3
-                style={{
-                  fontSize: "1.15rem",
-                  fontWeight: 800,
-                  color: "var(--text-main)",
-                  margin: 0,
-                }}
-              >
-                My Active Policies
-              </h3>
-
-              <span
-                style={{
-                  fontSize: "0.78rem",
-                  color: "var(--text-muted)",
-                }}
-              >
-                Official issued insurance contracts
-              </span>
-            </div>
-          </div>
-
-          <Link
-            to="/"
-            className="secondary-btn"
-            style={{
-              textDecoration: "none",
-              fontSize: "0.82rem",
-            }}
-          >
-            + Apply for New Plan
-          </Link>
-        </div>
-
-        {loadingData ? (
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-            Loading policies...
-          </p>
-        ) : policies.length === 0 ? (
-          <div
-            style={{
-              padding: "1.5rem",
-              background: "var(--bg-subtle)",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border-light)",
+              justifyContent: "space-between",
+              marginBottom: "1.25rem",
+              gap: "12px",
+              flexWrap: "wrap",
             }}
           >
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "8px",
-                marginBottom: "6px",
+                gap: "10px",
               }}
             >
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  background:
-                    pendingCount > 0
-                      ? "var(--accent-amber)"
-                      : "var(--text-muted)",
-                }}
-              />
+              <div className="metric-icon-box emerald">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
 
-              <strong
+              <div>
+                <h3
+                  style={{
+                    fontSize: "1.15rem",
+                    fontWeight: 800,
+                    color: "var(--text-main)",
+                    margin: 0,
+                  }}
+                >
+                  My Active Policies
+                </h3>
+
+                <span
+                  style={{
+                    fontSize: "0.78rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  Official issued insurance contracts
+                </span>
+              </div>
+            </div>
+
+            <Link
+              to="/plans"
+              className="secondary-btn"
+              style={{
+                textDecoration: "none",
+                fontSize: "0.82rem",
+              }}
+            >
+              + Apply for New Plan
+            </Link>
+          </div>
+
+          {loadingData ? (
+            <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+              Loading policies...
+            </p>
+          ) : policies.length === 0 ? (
+            <div
+              style={{
+                padding: "1.5rem",
+                background: "var(--bg-subtle)",
+                borderRadius: "var(--radius-md)",
+                border: "1px solid var(--border-light)",
+              }}
+            >
+              <div
                 style={{
-                  fontSize: "0.92rem",
-                  color: "var(--text-main)",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginBottom: "6px",
+                }}
+              >
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background:
+                      pendingCount > 0
+                        ? "var(--accent-amber)"
+                        : "var(--text-muted)",
+                  }}
+                />
+
+                <strong
+                  style={{
+                    fontSize: "0.92rem",
+                    color: "var(--text-main)",
+                  }}
+                >
+                  {pendingCount > 0
+                    ? "Application in Progress"
+                    : "No Active Policies Yet"}
+                </strong>
+              </div>
+
+              <p
+                style={{
+                  fontSize: "0.85rem",
+                  color: "var(--text-muted)",
+                  margin: "0 0 1rem",
                 }}
               >
                 {pendingCount > 0
-                  ? "Application in Progress"
-                  : "No Active Policies Yet"}
-              </strong>
-            </div>
+                  ? "You have submitted an application that is awaiting admin review. Once approved, your policy will automatically appear here."
+                  : "You currently do not have any active health insurance policies. Explore our individual coverage plans to get covered today."}
+              </p>
 
-            <p
+              {pendingCount === 0 && (
+                <Link
+                  to="/plans"
+                  className="primary-btn"
+                  style={{
+                    textDecoration: "none",
+                    fontSize: "0.85rem",
+                    display: "inline-flex",
+                  }}
+                >
+                  Browse Plans →
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div
+              className="table-container"
               style={{
-                fontSize: "0.85rem",
-                color: "var(--text-muted)",
-                margin: "0 0 1rem",
+                maxHeight: "500px",
+                overflowY: "auto",
+                overflowX: "auto",
+                borderRadius: "8px",
               }}
             >
-              {pendingCount > 0
-                ? "You have submitted an application that is awaiting admin review. Once approved, your policy will automatically appear here."
-                : "You currently do not have any active health insurance policies. Explore our individual coverage plans to get covered today."}
-            </p>
+              <table className="custom-table">
+                <thead>
+                  <tr>
+                    <th>Policy Number</th>
+                    <th>Plan Name</th>
+                    <th>Premium Breakdown</th>
+                    <th>Coverage</th>
+                    <th>Start Date</th>
+                    <th>Valid Until</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
 
-            {pendingCount === 0 && (
-              <Link
-                to="/"
-                className="primary-btn"
-                style={{
-                  textDecoration: "none",
-                  fontSize: "0.85rem",
-                  display: "inline-flex",
-                }}
-              >
-                Browse Plans →
-              </Link>
-            )}
-          </div>
-        ) : (
-          <div
-            className="table-container"
-            style={{
-              maxHeight: "500px",
-              overflowY: "auto",
-              overflowX: "auto",
-              borderRadius: "8px",
-            }}
-          >
-            <table className="custom-table">
-              <thead>
-                <tr>
-                  <th>Policy Number</th>
-                  <th>Plan Name</th>
-                  <th>Premium Breakdown</th>
-                  <th>Coverage</th>
-                  <th>Start Date</th>
-                  <th>Valid Until</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {policies.map((policy) => (
-                  <tr key={policy.id}>
-                    <td>
-                      <span
-                        className="id-badge"
-                        style={{ fontWeight: 700 }}
-                      >
-                        {policy.policy_number}
-                      </span>
-                    </td>
-
-                    <td>
-                      <strong style={{ color: "var(--text-main)" }}>
-                        {policy.plan_name}
-                      </strong>
-                      {policy.child_dependent && (
-                        <div
-                          style={{
-                            fontSize: "0.72rem",
-                            color: "var(--accent-emerald)",
-                            marginTop: "4px",
-                          }}
+                <tbody>
+                  {policies.map((policy) => (
+                    <tr key={policy.id}>
+                      <td>
+                        <span
+                          className="id-badge"
+                          style={{ fontWeight: 700 }}
                         >
-                          + Child: {policy.child_dependent.full_name}
-                        </div>
-                      )}
-                      {policy.diseases && policy.diseases.length > 0 && (
-                        <div
-                          style={{
-                            fontSize: "0.72rem",
-                            color: "var(--accent-amber)",
-                            marginTop: "4px",
-                          }}
-                        >
-                          <div style={{ fontWeight: 600, marginBottom: "2px" }}>
-                            Declared Conditions ({policy.diseases.length}):
-                          </div>
-                          {policy.diseases.map((d, idx) => (
-                            <div key={idx} style={{ marginLeft: "8px" }}>
-                              • {d.name} – {d.waiting_period_months} Months
-                              {d.is_other_disease && d.other_disease_description && (
-                                <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
-                                  ({d.other_disease_description})
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </td>
+                          {policy.policy_number}
+                        </span>
+                      </td>
 
-                    <td>
-                      <div style={{ fontSize: "0.85rem" }}>
-                        <div>
-                          <span style={{ color: "var(--text-muted)" }}>Primary: </span>
-                          <strong>{formatCurrency(policy.primary_premium)}</strong>
-                        </div>
+                      <td>
+                        <strong style={{ color: "var(--text-main)" }}>
+                          {policy.plan_name}
+                        </strong>
                         {policy.child_dependent && (
-                          <div>
-                            <span style={{ color: "var(--text-muted)" }}>Child: </span>
-                            <strong>{formatCurrency(policy.child_premium)}</strong>
+                          <div
+                            style={{
+                              fontSize: "0.72rem",
+                              color: "var(--accent-emerald)",
+                              marginTop: "4px",
+                            }}
+                          >
+                            + Child: {policy.child_dependent.full_name}
                           </div>
                         )}
-                        {policy.disease_premium && Number(policy.disease_premium) > 0 && (
-                          <div>
-                            <span style={{ color: "var(--text-muted)" }}>Disease: </span>
-                            <strong>{formatCurrency(policy.disease_premium)}</strong>
+                        {policy.diseases && policy.diseases.length > 0 && (
+                          <div
+                            style={{
+                              fontSize: "0.72rem",
+                              color: "var(--accent-amber)",
+                              marginTop: "4px",
+                            }}
+                          >
+                            <div style={{ fontWeight: 600, marginBottom: "2px" }}>
+                              Declared Conditions ({policy.diseases.length}):
+                            </div>
+                            {policy.diseases.map((d, idx) => (
+                              <div key={idx} style={{ marginLeft: "8px" }}>
+                                • {d.name} – {d.waiting_period_months} Months
+                                {d.is_other_disease && d.other_disease_description && (
+                                  <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
+                                    ({d.other_disease_description})
+                                  </span>
+                                )}
+                              </div>
+                            ))}
                           </div>
                         )}
-                        <div
-                          style={{
-                            marginTop: "4px",
-                            paddingTop: "4px",
-                            borderTop: "1px solid var(--border-light)",
-                          }}
-                        >
-                          <span style={{ color: "var(--text-muted)" }}>Total: </span>
-                          <strong style={{ color: "var(--accent-emerald)" }}>
-                            {formatCurrency(policy.premium_amount)}
-                          </strong>
+                      </td>
+
+                      <td>
+                        <div style={{ fontSize: "0.85rem" }}>
+                          <div>
+                            <span style={{ color: "var(--text-muted)" }}>Primary: </span>
+                            <strong>{formatCurrency(policy.primary_premium)}</strong>
+                          </div>
+                          {policy.child_dependent && (
+                            <div>
+                              <span style={{ color: "var(--text-muted)" }}>Child: </span>
+                              <strong>{formatCurrency(policy.child_premium)}</strong>
+                            </div>
+                          )}
+                          {policy.disease_premium && Number(policy.disease_premium) > 0 && (
+                            <div>
+                              <span style={{ color: "var(--text-muted)" }}>Disease: </span>
+                              <strong>{formatCurrency(policy.disease_premium)}</strong>
+                            </div>
+                          )}
+                          <div
+                            style={{
+                              marginTop: "4px",
+                              paddingTop: "4px",
+                              borderTop: "1px solid var(--border-light)",
+                            }}
+                          >
+                            <span style={{ color: "var(--text-muted)" }}>Total: </span>
+                            <strong style={{ color: "var(--accent-emerald)" }}>
+                              {formatCurrency(policy.premium_amount)}
+                            </strong>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td>
-                      <span
-                        style={{
-                          color: "var(--accent-emerald)",
-                          fontWeight: 700,
-                        }}
-                      >
-                        {formatCurrency(policy.coverage_amount)}
-                      </span>
-                    </td>
-
-                    <td>
-                      {new Date(policy.start_date).toLocaleDateString()}
-                    </td>
-
-                    <td>
-                      {new Date(policy.end_date).toLocaleDateString()}
-                    </td>
-
-                    <td>
-                      <span
-                        className={`status-badge ${policy.status === "active"
-                          ? "status-active"
-                          : "status-cancelled"
-                          }`}
-                      >
-                        {policy.status === "active" ? "Active" : "Cancelled"}
-                      </span>
-                    </td>
-                    <td>
-                      {policy.cancellation_request?.status === "pending" ? (
+                      <td>
                         <span
                           style={{
-                            background: "#fef3c7",
-                            color: "#92400e",
-                            padding: "5px 10px",
-                            borderRadius: "12px",
+                            color: "var(--accent-emerald)",
                             fontWeight: 700,
-                            fontSize: "0.75rem",
-                            border: "1px solid #fde68a",
-                            whiteSpace: "nowrap",
                           }}
                         >
-                          Request Pending
+                          {formatCurrency(policy.coverage_amount)}
                         </span>
-                      ) : policy.cancellation_request?.status === "rejected" ? (
-                        <div>
+                      </td>
+
+                      <td>
+                        {new Date(policy.start_date).toLocaleDateString()}
+                      </td>
+
+                      <td>
+                        {new Date(policy.end_date).toLocaleDateString()}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`status-badge ${policy.status === "active"
+                            ? "status-active"
+                            : "status-cancelled"
+                            }`}
+                        >
+                          {policy.status === "active" ? "Active" : "Cancelled"}
+                        </span>
+                      </td>
+                      <td>
+                        {policy.cancellation_request?.status === "pending" ? (
                           <span
                             style={{
-                              background: "#fef2f2",
-                              color: "#b91c1c",
+                              background: "#fef3c7",
+                              color: "#92400e",
                               padding: "5px 10px",
                               borderRadius: "12px",
                               fontWeight: 700,
                               fontSize: "0.75rem",
-                              border: "1px solid #fecaca",
+                              border: "1px solid #fde68a",
+                              whiteSpace: "nowrap",
                             }}
                           >
-                            Request Rejected
+                            Request Pending
                           </span>
-
-                          {policy.cancellation_request.admin_remarks && (
-                            <div
+                        ) : policy.cancellation_request?.status === "rejected" ? (
+                          <div>
+                            <span
                               style={{
+                                background: "#fef2f2",
+                                color: "#b91c1c",
+                                padding: "5px 10px",
+                                borderRadius: "12px",
+                                fontWeight: 700,
                                 fontSize: "0.75rem",
-                                color: "var(--text-muted)",
-                                marginTop: "6px",
-                                maxWidth: "180px",
-                                whiteSpace: "normal",
+                                border: "1px solid #fecaca",
                               }}
                             >
-                              Admin Remarks: {policy.cancellation_request.admin_remarks}
-                            </div>
-                          )}
+                              Request Rejected
+                            </span>
 
-                          {policy.status === "active" && (
-                            <button
-                              type="button"
-                              className="secondary-btn"
-                              style={{
-                                marginTop: "8px",
-                                fontSize: "0.75rem",
-                                padding: "5px 8px",
-                              }}
-                              onClick={() => {
-                                setCancellationError("");
-                                setCancellationMessage("");
-                                setSelectedPolicy(policy);
-                              }}
-                            >
-                              Request Again
-                            </button>
-                          )}
-                        </div>
-                      ) : policy.cancellation_request?.status === "approved" ? (
-                        <span style={{ color: "#15803d", fontWeight: 700 }}>
-                          Cancellation Approved
-                        </span>
-                      ) : policy.status === "active" ? (
-                        <button
-                          type="button"
-                          className="secondary-btn"
-                          style={{
-                            color: "#dc2626",
-                            borderColor: "#fecaca",
-                            fontSize: "0.78rem",
-                            padding: "6px 10px",
-                            whiteSpace: "nowrap",
-                          }}
-                          onClick={() => {
-                            setCancellationError("");
-                            setCancellationMessage("");
-                            setSelectedPolicy(policy);
-                          }}
-                        >
-                          Request Cancellation
-                        </button>
-                      ) : (
-                        <span style={{ color: "var(--text-muted)" }}>
-                          No Action Available
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                            {policy.cancellation_request.admin_remarks && (
+                              <div
+                                style={{
+                                  fontSize: "0.75rem",
+                                  color: "var(--text-muted)",
+                                  marginTop: "6px",
+                                  maxWidth: "180px",
+                                  whiteSpace: "normal",
+                                }}
+                              >
+                                Admin Remarks: {policy.cancellation_request.admin_remarks}
+                              </div>
+                            )}
+
+                            {policy.status === "active" && (
+                              <button
+                                type="button"
+                                className="secondary-btn"
+                                style={{
+                                  marginTop: "8px",
+                                  fontSize: "0.75rem",
+                                  padding: "5px 8px",
+                                }}
+                                onClick={() => {
+                                  setCancellationError("");
+                                  setCancellationMessage("");
+                                  setSelectedPolicy(policy);
+                                }}
+                              >
+                                Request Again
+                              </button>
+                            )}
+                          </div>
+                        ) : policy.cancellation_request?.status === "approved" ? (
+                          <span style={{ color: "#15803d", fontWeight: 700 }}>
+                            Cancellation Approved
+                          </span>
+                        ) : policy.status === "active" ? (
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            style={{
+                              color: "#dc2626",
+                              borderColor: "#fecaca",
+                              fontSize: "0.78rem",
+                              padding: "6px 10px",
+                              whiteSpace: "nowrap",
+                            }}
+                            onClick={() => {
+                              setCancellationError("");
+                              setCancellationMessage("");
+                              setSelectedPolicy(policy);
+                            }}
+                          >
+                            Request Cancellation
+                          </button>
+                        ) : (
+                          <span style={{ color: "var(--text-muted)" }}>
+                            No Action Available
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       )}
 
       {/* POLICY CANCELLATION MODAL */}
@@ -919,271 +919,271 @@ export const CustomerDashboard: React.FC = () => {
       )}
 
       {activeTab === "applications" && (
-      <>
-      <div
-        className="content-card"
-        style={{
-          padding: "1.75rem",
-          marginBottom: "1.75rem",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            marginBottom: "1.25rem",
-          }}
-        >
-          <div className="metric-icon-box teal">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-            </svg>
-          </div>
-
-          <div>
-            <h3
-              style={{
-                fontSize: "1.15rem",
-                fontWeight: 800,
-                color: "var(--text-main)",
-                margin: 0,
-              }}
-            >
-              My Applications
-            </h3>
-
-            <span
-              style={{
-                fontSize: "0.78rem",
-                color: "var(--text-muted)",
-              }}
-            >
-              Track the status of your insurance enrollments
-            </span>
-          </div>
-        </div>
-
-        {loadingData ? (
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-            Loading applications...
-          </p>
-        ) : applications.length === 0 ? (
+        <>
           <div
+            className="content-card"
             style={{
-              padding: "1.5rem",
-              background: "var(--bg-subtle)",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--border-light)",
-              textAlign: "center",
+              padding: "1.75rem",
+              marginBottom: "1.75rem",
             }}
           >
-            <p
+            <div
               style={{
-                fontSize: "0.88rem",
-                margin: "0 0 1rem",
-                color: "var(--text-muted)",
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                marginBottom: "1.25rem",
               }}
             >
-              You have not submitted any insurance applications yet.
-            </p>
+              <div className="metric-icon-box teal">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </div>
 
-            <Link
-              to="/"
-              className="primary-btn"
-              style={{
-                textDecoration: "none",
-                fontSize: "0.85rem",
-                display: "inline-flex",
-              }}
-            >
-              Explore Plans & Apply →
-            </Link>
-          </div>
-        ) : (
-          <div
-            className="table-responsive"
-            style={{
-              maxHeight: "500px",
-              overflowY: "auto",
-              overflowX: "auto",
-              borderRadius: "8px",
-            }}
-          >
-            <table className="custom-table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Premium Breakdown</th>
-                  <th>Coverage</th>
-                  <th>Submitted On</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+              <div>
+                <h3
+                  style={{
+                    fontSize: "1.15rem",
+                    fontWeight: 800,
+                    color: "var(--text-main)",
+                    margin: 0,
+                  }}
+                >
+                  My Applications
+                </h3>
 
-              <tbody>
-                {applications.map((app) => (
-                  <tr key={app.id}>
-                    <td>
-                      <strong style={{ color: "var(--text-main)" }}>
-                        {app.plan_name}
-                      </strong>
-                      {app.child_dependent && (
-                        <div
-                          style={{
-                            fontSize: "0.72rem",
-                            color: "var(--accent-emerald)",
-                            marginTop: "4px",
-                          }}
-                        >
-                          + Child: {app.child_dependent.full_name}
-                        </div>
-                      )}
-                      {app.diseases && app.diseases.length > 0 && (
-                        <div
-                          style={{
-                            fontSize: "0.72rem",
-                            color: "var(--accent-amber)",
-                            marginTop: "4px",
-                          }}
-                        >
-                          <div style={{ fontWeight: 600, marginBottom: "2px" }}>
-                            Declared Conditions ({app.diseases.length}):
-                          </div>
-                          {app.diseases.map((d, idx) => (
-                            <div key={idx} style={{ marginLeft: "8px" }}>
-                              • {d.name} – {d.waiting_period_months} Months
-                              {d.is_other_disease && d.other_disease_description && (
-                                <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
-                                  ({d.other_disease_description})
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </td>
+                <span
+                  style={{
+                    fontSize: "0.78rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  Track the status of your insurance enrollments
+                </span>
+              </div>
+            </div>
 
-                    <td>
-                      <div style={{ fontSize: "0.85rem" }}>
-                        <div>
-                          <span style={{ color: "var(--text-muted)" }}>Primary: </span>
-                          <strong>{formatCurrency(app.primary_premium)}</strong>
-                        </div>
-                        {app.child_dependent && (
-                          <div>
-                            <span style={{ color: "var(--text-muted)" }}>Child: </span>
-                            <strong>{formatCurrency(app.child_premium)}</strong>
-                          </div>
-                        )}
-                        {app.disease_premium && Number(app.disease_premium) > 0 && (
-                          <div>
-                            <span style={{ color: "var(--text-muted)" }}>Disease: </span>
-                            <strong>{formatCurrency(app.disease_premium)}</strong>
-                          </div>
-                        )}
-                        <div
-                          style={{
-                            marginTop: "4px",
-                            paddingTop: "4px",
-                            borderTop: "1px solid var(--border-light)",
-                          }}
-                        >
-                          <span style={{ color: "var(--text-muted)" }}>Total: </span>
-                          <strong style={{ color: "var(--accent-emerald)" }}>
-                            {formatCurrency(app.premium_amount)}
+            {loadingData ? (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                Loading applications...
+              </p>
+            ) : applications.length === 0 ? (
+              <div
+                style={{
+                  padding: "1.5rem",
+                  background: "var(--bg-subtle)",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--border-light)",
+                  textAlign: "center",
+                }}
+              >
+                <p
+                  style={{
+                    fontSize: "0.88rem",
+                    margin: "0 0 1rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  You have not submitted any insurance applications yet.
+                </p>
+
+                <Link
+                  to="/plans"
+                  className="primary-btn"
+                  style={{
+                    textDecoration: "none",
+                    fontSize: "0.85rem",
+                    display: "inline-flex",
+                  }}
+                >
+                  Explore Plans & Apply →
+                </Link>
+              </div>
+            ) : (
+              <div
+                className="table-responsive"
+                style={{
+                  maxHeight: "500px",
+                  overflowY: "auto",
+                  overflowX: "auto",
+                  borderRadius: "8px",
+                }}
+              >
+                <table className="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Plan</th>
+                      <th>Premium Breakdown</th>
+                      <th>Coverage</th>
+                      <th>Submitted On</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {applications.map((app) => (
+                      <tr key={app.id}>
+                        <td>
+                          <strong style={{ color: "var(--text-main)" }}>
+                            {app.plan_name}
                           </strong>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td>{formatCurrency(app.coverage_amount)}</td>
-
-                    <td>
-                      {app.created_at
-                        ? new Date(app.created_at).toLocaleDateString()
-                        : "—"}
-                    </td>
-
-                    <td>
-                      {app.status === "pending" && (
-                        <span
-                          style={{
-                            background: "#fef3c7",
-                            color: "#92400e",
-                            padding: "3px 10px",
-                            borderRadius: "12px",
-                            fontWeight: 700,
-                            fontSize: "0.75rem",
-                            border: "1px solid #fde68a",
-                          }}
-                        >
-                          Under Review
-                        </span>
-                      )}
-
-                      {app.status === "approved" && (
-                        <span
-                          style={{
-                            background: "#f0fdf4",
-                            color: "#15803d",
-                            padding: "3px 10px",
-                            borderRadius: "12px",
-                            fontWeight: 700,
-                            fontSize: "0.75rem",
-                            border: "1px solid #bbf7d0",
-                          }}
-                        >
-                          Approved
-                        </span>
-                      )}
-
-                      {app.status === "rejected" && (
-                        <div>
-                          <span
-                            style={{
-                              background: "#fef2f2",
-                              color: "#b91c1c",
-                              padding: "3px 10px",
-                              borderRadius: "12px",
-                              fontWeight: 700,
-                              fontSize: "0.75rem",
-                              border: "1px solid #fecaca",
-                            }}
-                          >
-                            Rejected
-                          </span>
-
-                          {app.rejection_reason && (
+                          {app.child_dependent && (
                             <div
                               style={{
-                                fontSize: "0.75rem",
-                                color: "#b91c1c",
+                                fontSize: "0.72rem",
+                                color: "var(--accent-emerald)",
                                 marginTop: "4px",
                               }}
                             >
-                              Reason: {app.rejection_reason}
+                              + Child: {app.child_dependent.full_name}
                             </div>
                           )}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          {app.diseases && app.diseases.length > 0 && (
+                            <div
+                              style={{
+                                fontSize: "0.72rem",
+                                color: "var(--accent-amber)",
+                                marginTop: "4px",
+                              }}
+                            >
+                              <div style={{ fontWeight: 600, marginBottom: "2px" }}>
+                                Declared Conditions ({app.diseases.length}):
+                              </div>
+                              {app.diseases.map((d, idx) => (
+                                <div key={idx} style={{ marginLeft: "8px" }}>
+                                  • {d.name} – {d.waiting_period_months} Months
+                                  {d.is_other_disease && d.other_disease_description && (
+                                    <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
+                                      ({d.other_disease_description})
+                                    </span>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+
+                        <td>
+                          <div style={{ fontSize: "0.85rem" }}>
+                            <div>
+                              <span style={{ color: "var(--text-muted)" }}>Primary: </span>
+                              <strong>{formatCurrency(app.primary_premium)}</strong>
+                            </div>
+                            {app.child_dependent && (
+                              <div>
+                                <span style={{ color: "var(--text-muted)" }}>Child: </span>
+                                <strong>{formatCurrency(app.child_premium)}</strong>
+                              </div>
+                            )}
+                            {app.disease_premium && Number(app.disease_premium) > 0 && (
+                              <div>
+                                <span style={{ color: "var(--text-muted)" }}>Disease: </span>
+                                <strong>{formatCurrency(app.disease_premium)}</strong>
+                              </div>
+                            )}
+                            <div
+                              style={{
+                                marginTop: "4px",
+                                paddingTop: "4px",
+                                borderTop: "1px solid var(--border-light)",
+                              }}
+                            >
+                              <span style={{ color: "var(--text-muted)" }}>Total: </span>
+                              <strong style={{ color: "var(--accent-emerald)" }}>
+                                {formatCurrency(app.premium_amount)}
+                              </strong>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>{formatCurrency(app.coverage_amount)}</td>
+
+                        <td>
+                          {app.created_at
+                            ? new Date(app.created_at).toLocaleDateString()
+                            : "—"}
+                        </td>
+
+                        <td>
+                          {app.status === "pending" && (
+                            <span
+                              style={{
+                                background: "#fef3c7",
+                                color: "#92400e",
+                                padding: "3px 10px",
+                                borderRadius: "12px",
+                                fontWeight: 700,
+                                fontSize: "0.75rem",
+                                border: "1px solid #fde68a",
+                              }}
+                            >
+                              Under Review
+                            </span>
+                          )}
+
+                          {app.status === "approved" && (
+                            <span
+                              style={{
+                                background: "#f0fdf4",
+                                color: "#15803d",
+                                padding: "3px 10px",
+                                borderRadius: "12px",
+                                fontWeight: 700,
+                                fontSize: "0.75rem",
+                                border: "1px solid #bbf7d0",
+                              }}
+                            >
+                              Approved
+                            </span>
+                          )}
+
+                          {app.status === "rejected" && (
+                            <div>
+                              <span
+                                style={{
+                                  background: "#fef2f2",
+                                  color: "#b91c1c",
+                                  padding: "3px 10px",
+                                  borderRadius: "12px",
+                                  fontWeight: 700,
+                                  fontSize: "0.75rem",
+                                  border: "1px solid #fecaca",
+                                }}
+                              >
+                                Rejected
+                              </span>
+
+                              {app.rejection_reason && (
+                                <div
+                                  style={{
+                                    fontSize: "0.75rem",
+                                    color: "#b91c1c",
+                                    marginTop: "4px",
+                                  }}
+                                >
+                                  Reason: {app.rejection_reason}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      </>
+        </>
       )}
     </div>
   );

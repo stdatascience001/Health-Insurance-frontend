@@ -125,10 +125,10 @@ export const Navbar: React.FC = () => {
 
           <div className="brand-details">
             <div className="brand-title">
-              Health Care <span className="brand-badge">Individual Care</span>
+              Health Care <span className="brand-badge">Care Portal</span>
             </div>
             <span className="brand-subtitle">
-              Single Coverage Health Insurance
+              Individual &amp; Family Health Insurance
             </span>
           </div>
         </Link>
@@ -138,7 +138,10 @@ export const Navbar: React.FC = () => {
           {!isAuthenticated && (
             <>
               <Link to="/" className={`nav-button ${location.pathname === "/" ? "active" : ""}`} style={{ textDecoration: "none" }}>
-                Insurance Plans
+                Home
+              </Link>
+              <Link to="/plans" className={`nav-button ${location.pathname === "/plans" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+                Explore Plans
               </Link>
               <Link
                 to="/contact"
@@ -147,9 +150,6 @@ export const Navbar: React.FC = () => {
                 style={{ textDecoration: "none" }}
               >
                 Contact Us
-              </Link>
-              <Link to="#" className="nav-button" style={{ textDecoration: "none" }}>
-                About Us
               </Link>
             </>
           )}
@@ -179,7 +179,7 @@ export const Navbar: React.FC = () => {
               <Link to="/customer/dashboard" className={`nav-button ${location.pathname === "/customer/dashboard" ? "active" : ""}`} style={{ textDecoration: "none" }}>
                 <span>My Dashboard</span>
               </Link>
-              <Link to="/" className={`nav-button ${location.pathname === "/" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+              <Link to="/plans" className={`nav-button ${location.pathname === "/plans" ? "active" : ""}`} style={{ textDecoration: "none" }}>
                 <span>Explore Plans</span>
               </Link>
             </>

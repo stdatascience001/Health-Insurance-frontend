@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
   createContactInquiry,
   type ContactInquiryPayload,
@@ -385,9 +386,9 @@ export const ContactUs: React.FC = () => {
             towards better healthcare protection.
           </p>
         </div>
-        <a href="/" className="contact-cta-btn">
+        <Link to="/plans" className="contact-cta-btn">
           Explore Insurance Plans <span>→</span>
-        </a>
+        </Link>
       </section>
     </main>
   );

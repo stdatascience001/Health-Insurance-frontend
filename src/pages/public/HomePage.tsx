@@ -1,54 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { getAvailablePlans, type Plan } from "../../services/plans";
-import { PlanDetailsModal } from "../../components/PlanDetailsModal";
+import { PlansExplorer } from "../../components/PlansExplorer";
 import { useAuth } from "../../context/AuthContext";
-
-const PLAN_IMAGES = [
-  "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&auto=format&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&auto=format&fit=crop&q=80",
-];
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1000&auto=format&fit=crop&q=80";
-
-function formatCurrency(amount: number | string) {
-  const value = Number(amount);
-
-  if (!Number.isFinite(value)) return "—";
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function calculateAgeFromDob(dob: string): number | null {
-  if (!dob) return null;
-
-  const birthDate = new Date(`${dob}T00:00:00`);
-  const today = new Date();
-
-  if (Number.isNaN(birthDate.getTime()) || birthDate > today) {
-    return null;
-  }
-
-  let age = today.getFullYear() - birthDate.getFullYear();
-
-  const hasBirthdayPassed =
-    today.getMonth() > birthDate.getMonth() ||
-    (today.getMonth() === birthDate.getMonth() &&
-      today.getDate() >= birthDate.getDate());
-
-  if (!hasBirthdayPassed) {
-    age--;
-  }
-
-  return age;
-}
 
 /* ---------- Small inline icons ---------- */
 const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -100,7 +57,7 @@ const FEATURES = [
   },
   {
     title: "Clear, upfront pricing",
-    text: "See your monthly premium and coverage before you sign up.",
+    text: "Compare monthly and annual premiums by age before you enroll.",
     icon: (
       <Icon>
         <circle cx="12" cy="12" r="9" />
@@ -119,8 +76,8 @@ const FEATURES = [
     ),
   },
   {
-    title: "Built for one person",
-    text: "Every plan covers a single policyholder. Simple to understand.",
+    title: "Individual & family cover",
+    text: "Flexible plans for solo policyholders, families, and seniors.",
     icon: (
       <Icon>
         <circle cx="12" cy="8" r="3.5" />
@@ -134,7 +91,7 @@ const FEATURES = [
 const STEPS = [
   {
     title: "Pick a plan",
-    text: "Compare premiums and coverage, then open a plan to see its full benefits.",
+    text: "Filter by type or age, compare benefits side by side, and inspect full coverage.",
   },
   {
     title: "Create your account",
@@ -150,23 +107,11 @@ export const HomePage: React.FC = () => {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [inspectingPlan, setInspectingPlan] = useState<Plan | null>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { isAuthenticated, isAdmin } = useAuth();
-
-  const childDob = searchParams.get("childDob") || "";
-  const childAge = calculateAgeFromDob(childDob);
-  const isChildPlanSearch = Boolean(childDob);
-
-  const plansContainerRef = useRef<HTMLDivElement>(null);
+  const { isAuthenticated } = useAuth();
   const plansSectionRef = useRef<HTMLElement>(null);
 
-  /* ---------- Notifications ---------- */
-  const notifItems: NotifItem[] = [
+  const staticNotifs: NotifItem[] = [
     {
       kind: "success",
       title: "Policy activated",
@@ -184,27 +129,6 @@ export const HomePage: React.FC = () => {
     },
   ];
 
-  const staticNotifs = notifItems;
-
-  /* ---------- Plans carousel scrolling ---------- */
-  const updateScrollState = useCallback(() => {
-    const el = plansContainerRef.current;
-
-    if (!el) return;
-
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(
-      el.scrollLeft + el.clientWidth < el.scrollWidth - 4
-    );
-  }, []);
-
-  const scrollPlans = (direction: "left" | "right") => {
-    plansContainerRef.current?.scrollBy({
-      left: direction === "left" ? -320 : 320,
-      behavior: "smooth",
-    });
-  };
-
   const scrollToPlans = () => {
     plansSectionRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -212,53 +136,53 @@ export const HomePage: React.FC = () => {
     });
   };
 
-  /* ---------- Load plans ---------- */
-  const loadPlans = async () => {
+  const loadPlans = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
-
       const data = await getAvailablePlans();
       setPlans(data);
     } catch (err) {
       console.error("Failed to load plans:", err);
-
       setError(
         err instanceof Error
           ? err.message
           : "Unable to load insurance plans."
       );
-
       setPlans([]);
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadPlans();
   }, []);
 
   useEffect(() => {
-    updateScrollState();
-
-    window.addEventListener("resize", updateScrollState);
+    let cancelled = false;
+    getAvailablePlans()
+      .then((data) => {
+        if (!cancelled) {
+          setPlans(data);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load plans:", err);
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load insurance plans."
+          );
+          setPlans([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
     return () => {
-      window.removeEventListener("resize", updateScrollState);
+      cancelled = true;
     };
-  }, [plans, loading, updateScrollState]);
-
-  /* ---------- Buy plan ---------- */
-  const handleBuy = (plan: Plan) => {
-    if (isAdmin) {
-      navigate("/admin/dashboard");
-    } else if (isAuthenticated) {
-      navigate(`/customer/apply?planId=${plan.id}`);
-    } else {
-      navigate(`/login?planId=${plan.id}`);
-    }
-  };
+  }, []);
 
   return (
     <div className="main-content home-page">
@@ -266,7 +190,7 @@ export const HomePage: React.FC = () => {
       <section className="hero">
         <div className="hero-copy">
           <span className="hero-badge">
-            Individual health insurance
+            Individual &amp; family health insurance
           </span>
 
           <h1 className="hero-title">
@@ -274,8 +198,8 @@ export const HomePage: React.FC = () => {
           </h1>
 
           <p className="hero-desc">
-            Choose a plan built for one person. See what it costs and what
-            it covers, then enroll online with cashless hospitalization
+            Choose a plan built for you or your family. Compare premiums and
+            coverage upfront, then enroll online with cashless hospitalization
             included.
           </p>
 
@@ -287,6 +211,10 @@ export const HomePage: React.FC = () => {
             >
               Browse plans
             </button>
+
+            <Link to="/plans" className="hero-btn-ghost">
+              Explore &amp; compare all
+            </Link>
 
             {!isAuthenticated && (
               <Link to="/register" className="hero-btn-ghost">
@@ -356,8 +284,9 @@ export const HomePage: React.FC = () => {
             {staticNotifs.map((item, slot) => (
               <div
                 key={item.title}
-                className={`notif ${slot % 2 === 0 ? "notif-left" : "notif-right"
-                  } slot-${slot}`}
+                className={`notif ${
+                  slot % 2 === 0 ? "notif-left" : "notif-right"
+                } slot-${slot}`}
               >
                 <span className={`notif-icon ${item.kind}`}>
                   <svg
@@ -413,219 +342,14 @@ export const HomePage: React.FC = () => {
 
       {/* PLANS */}
       <section ref={plansSectionRef} className="plans-section" id="plans">
-        <div className="section-head">
-          <div>
-            <h2 className="section-title">Choose your individual plan</h2>
-
-            <p className="section-desc">
-              Plans built exclusively for single policyholders. Review what is covered in detail, compare premiums, and apply online.
-            </p>
-          </div>
-
-          <div className="section-actions">
-            <button
-              className="secondary-btn"
-              onClick={loadPlans}
-              disabled={loading}
-            >
-              {loading ? "Refreshing..." : "Refresh plans"}
-            </button>
-          </div>
-        </div>
-
-        {/* LOADING SKELETONS */}
-        {loading && (
-          <div
-            className="plans-skeleton-row"
-            aria-busy="true"
-            aria-label="Loading plans"
-          >
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="plan-card skeleton-card">
-                <div className="skeleton-block skeleton-img" />
-
-                <div className="plan-content-body">
-                  <div className="skeleton-block skeleton-line w60" />
-                  <div className="skeleton-block skeleton-line w90" />
-                  <div className="skeleton-block skeleton-line w75" />
-                  <div className="skeleton-block skeleton-box" />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* EMPTY STATE */}
-        {!loading && !error && plans.length === 0 && (
-          <div
-            className="content-card"
-            style={{
-              padding: "3rem 2rem",
-              textAlign: "center",
-            }}
-          >
-            <div
-              className="empty-illustration"
-              style={{ margin: "0 auto 1rem" }}
-            >
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-            </div>
-
-            <h3
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 700,
-                marginBottom: "6px",
-              }}
-            >
-              No plans available right now
-            </h3>
-
-            <p
-              style={{
-                fontSize: "0.88rem",
-                color: "var(--text-muted)",
-                marginBottom: "1.25rem",
-              }}
-            >
-              New plans will appear here as soon as they are published.
-              Check again in a moment.
-            </p>
-
-            <button className="secondary-btn" onClick={loadPlans}>
-              Check again
-            </button>
-          </div>
-        )}
-
-        {/* PLANS CAROUSEL */}
-        {!loading && plans.length > 0 && (
-          <div className="plans-scroll-wrapper">
-            <button
-              type="button"
-              className="plans-scroll-arrow left"
-              onClick={() => scrollPlans("left")}
-              aria-label="Scroll plans left"
-              disabled={!canScrollLeft}
-            >
-              &#10094;
-            </button>
-
-            <div
-              className="plans-grid plans-horizontal-scroll"
-              ref={plansContainerRef}
-              onScroll={updateScrollState}
-            >
-              {plans.map((plan, index) => (
-                <article key={plan.id} className="plan-card">
-                  <div className="plan-image-box">
-                    <img
-                      src={PLAN_IMAGES[index % PLAN_IMAGES.length]}
-                      alt=""
-                      className="plan-card-img"
-                      loading="lazy"
-                    />
-
-                    <div className="plan-img-gradient" />
-
-                    <span className="plan-single-pill">
-                      Individual coverage
-                    </span>
-                  </div>
-
-                  <div className="plan-content-body">
-                    <h3 className="plan-card-name">{plan.name}</h3>
-
-                    <p className="plan-card-desc">
-                      {plan.description ||
-                        "Healthcare coverage designed exclusively for individual policyholders."}
-                    </p>
-
-                    <div className="plan-pricing-row">
-                      <div className="plan-price-block">
-                        <span className="plan-price-val">
-                          {formatCurrency(
-                            plan.pricing_rules?.find(
-                              (rule) => rule.premium_frequency === "monthly" && rule.is_active
-                            )?.premium_amount ?? 0
-                          )}
-                        </span>
-
-                        <span className="plan-price-unit">
-                          {" "}/ month
-                        </span>
-                      </div>
-                    </div>
-
-                    <dl className="plan-facts">
-                      <div>
-                        <dt>Coverage</dt>
-                        <dd className="plan-coverage-limit">
-                          {formatCurrency(
-                            plan.pricing_rules?.find((rule) => rule.is_active)?.coverage_amount ?? 0
-                          )}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>Duration</dt>
-                        <dd>{plan.duration_months} months</dd>
-                      </div>
-                    </dl>
-
-                    <div className="plan-actions">
-                      <button
-                        type="button"
-                        className="secondary-btn"
-                        style={{
-                          flex: 1,
-                          justifyContent: "center",
-                        }}
-                        onClick={() => setInspectingPlan(plan)}
-                      >
-                        View details
-                      </button>
-
-                      <button
-                        type="button"
-                        className="primary-btn"
-                        style={{
-                          flex: 1.2,
-                          justifyContent: "center",
-                        }}
-                        disabled={!plan.is_active}
-                        onClick={() => handleBuy(plan)}
-                      >
-                        {plan.is_active ? "Buy plan" : "Unavailable"}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="plans-scroll-arrow right"
-              onClick={() => scrollPlans("right")}
-              aria-label="Scroll plans right"
-              disabled={!canScrollRight}
-            >
-              &#10095;
-            </button>
-          </div>
-        )}
+        <PlansExplorer
+          plans={plans}
+          loading={loading}
+          error={error}
+          onRetry={loadPlans}
+          title="Choose your insurance plan"
+          subtitle="Filter by plan type, billing frequency, or age, and compare coverage options side by side."
+        />
       </section>
 
       {/* HOW IT WORKS */}
@@ -659,12 +383,6 @@ export const HomePage: React.FC = () => {
           </Link>
         </section>
       )}
-
-      {/* PLAN DETAILS MODAL */}
-      <PlanDetailsModal
-        plan={inspectingPlan}
-        onClose={() => setInspectingPlan(null)}
-      />
     </div>
   );
 };

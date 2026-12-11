@@ -2,6 +2,18 @@ const API_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
+export function formatCurrency(amount: number | string | undefined | null) {
+  if (amount === undefined || amount === null || amount === "") return "—";
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return "—";
+
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
 // -----------------------------
 // Types
 // -----------------------------
@@ -31,6 +43,22 @@ export interface PlanCondition {
   description?: string | null;
 }
 
+export interface PlanFamilyConfig {
+  id?: string;
+  min_members: number;
+  max_members: number;
+  coverage_type: string;
+  is_active: boolean;
+}
+
+export interface PlanEligibleRelationship {
+  id?: string;
+  relationship_type: string;
+  min_age: number;
+  max_age: number;
+  is_active: boolean;
+}
+
 export interface Plan {
   id: string;
   name: string;
@@ -44,6 +72,8 @@ export interface Plan {
   pricing_rules: PlanPricingRule[];
   benefits: PlanBenefit[];
   conditions: PlanCondition[];
+  family_config?: PlanFamilyConfig | null;
+  eligible_relationships?: PlanEligibleRelationship[];
 }
 
 export interface PlanCreate {
@@ -57,6 +87,8 @@ export interface PlanCreate {
   pricing_rules: PlanPricingRule[];
   benefits: PlanBenefit[];
   conditions: PlanCondition[];
+  family_config?: PlanFamilyConfig | null;
+  eligible_relationships?: PlanEligibleRelationship[];
 }
 
 export type PlanUpdate = PlanCreate;
@@ -66,9 +98,7 @@ interface PlanResponse {
   plan: Plan;
 }
 
-// -----------------------------
 // Error Handling
-// -----------------------------
 
 async function getErrorMessage(response: Response, fallback: string) {
   const data = await response.json().catch(() => ({}));

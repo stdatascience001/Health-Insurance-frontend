@@ -1,23 +1,11 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import type { Plan } from "../services/plans";
+import { formatCurrency, type Plan } from "../services/plans";
 import { useAuth } from "../context/AuthContext";
 
 interface PlanDetailsModalProps {
   plan: Plan | null;
   onClose: () => void;
-}
-
-function formatCurrency(amount: number | string) {
-  const value = Number(amount);
-
-  if (!Number.isFinite(value)) return "—";
-
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
 }
 
 export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
@@ -50,13 +38,13 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
     (rule) => rule.is_active
   );
 
-  const monthlyRule = activePricingRules.find(
-    (rule) => rule.premium_frequency === "monthly"
-  );
+  const monthlyRule = [...activePricingRules]
+    .filter((rule) => rule.premium_frequency === "monthly")
+    .sort((a, b) => Number(a.premium_amount) - Number(b.premium_amount))[0];
 
-  const annualRule = activePricingRules.find(
-    (rule) => rule.premium_frequency === "annual"
-  );
+  const annualRule = [...activePricingRules]
+    .filter((rule) => rule.premium_frequency === "annual")
+    .sort((a, b) => Number(a.premium_amount) - Number(b.premium_amount))[0];
 
   const highestCoverageRule = [...activePricingRules].sort(
     (a, b) => Number(b.coverage_amount) - Number(a.coverage_amount)
@@ -65,6 +53,9 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
   const coverageAmount = highestCoverageRule?.coverage_amount ?? 0;
   const monthlyPremium = monthlyRule?.premium_amount;
   const annualPremium = annualRule?.premium_amount;
+
+  const planTypeLabel = plan.plan_type?.replace(/_/g, " ") || "Individual";
+  const isFamilyPlan = plan.plan_type === "family";
 
   const handleSelectPlan = () => {
     onClose();
@@ -78,79 +69,27 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
     }
   };
 
-  const coveredList = [
-    {
-      title: "In-Patient & ICU Hospitalization",
-      tag: "100% Cashless",
-      description: `Full cashless coverage for hospital room rent, ICU/ICCU charges, nursing, and physician & surgeon fees up to ${formatCurrency(
-        coverageAmount
-      )}.`,
-    },
-    {
-      title: "Pre & Post-Hospitalization Care",
-      tag: "30 & 60 Days",
-      description:
-        "Medical bills, diagnostic tests, pathology, and prescribed medicines covered 30 days prior to admission and 60 days following hospital discharge.",
-    },
-    {
-      title: "Day Care Procedures & Surgeries",
-      tag: "500+ Surgeries",
-      description:
-        "500+ modern medical procedures and advanced surgeries requiring less than 24 hours of hospitalization (cataract, dialysis, chemotherapy, etc.).",
-    },
-    {
-      title: "Dedicated 100% Individual Sum Insured",
-      tag: "Zero Pool Sharing",
-      description: `Full ${formatCurrency(
-        coverageAmount
-      )} coverage limit is reserved exclusively for you as a single policyholder with zero shared family pool dilution.`,
-    },
-    {
-      title: "Emergency Road Ambulance Cover",
-      tag: "Emergency Transit",
-      description:
-        "Transportation expenses covered for emergency road ambulance transit to the nearest network hospital per hospitalization event.",
-    },
-    {
-      title: "Annual Health Checkup & Tax Benefit",
-      tag: "Section 80D",
-      description:
-        "100% complimentary annual preventive wellness checkup for the individual, plus income tax deductions up to ₹25,000 under Section 80D.",
-    },
-  ];
+  const includedBenefits = (plan.benefits ?? [])
+    .filter((b) => b.is_included)
+    .map((b) => ({
+      title: b.benefit_name,
+      tag: "Included",
+      description: b.description || "Benefit included in this plan",
+    }));
 
-  const notCoveredList = [
-    {
-      title: "Cosmetic & Aesthetic Treatments",
-      tag: "Not Covered",
-      description:
-        "Cosmetic surgeries, aesthetic procedures, hair treatments, and plastic surgery (unless reconstructive post-accident).",
-    },
-    {
-      title: "Self-Inflicted Injuries & Extreme Sports",
-      tag: "Excluded",
-      description:
-        "Treatment resulting from intentional self-harm or participation in hazardous, extreme, or unauthorized activities.",
-    },
-    {
-      title: "Non-Prescribed Medicines & Trials",
-      tag: "Not Covered",
-      description:
-        "Self-medication, experimental unverified therapies, and medicines taken without a registered medical doctor's prescription.",
-    },
-    {
-      title: "Non-Medical Toiletries & Supplies",
-      tag: "Non-Medical",
-      description:
-        "Personal comfort items, convenience kits, hospital administrative fees, and non-medical disposable supplies.",
-    },
-    {
-      title: "Standard 30-Day Initial Waiting Period",
-      tag: "Waiting Period",
-      description:
-        "Initial 30-day waiting period from policy inception for illnesses (emergency accidental injuries covered from Day 1).",
-    },
-  ];
+  const excludedBenefits = (plan.benefits ?? [])
+    .filter((b) => !b.is_included)
+    .map((b) => ({
+      title: b.benefit_name,
+      tag: "Optional",
+      description: b.description || "Available as optional add-on",
+    }));
+
+  const conditions = (plan.conditions ?? []).map((c) => ({
+    title: c.condition_type.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+    tag: c.condition_type,
+    description: c.description || c.condition_value,
+  }));
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -163,7 +102,7 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
       >
         <div className="modal-header-banner plan-modal-header">
           <div className="modal-header-top">
-            <span className="modal-badge">Individual Health Plan</span>
+            <span className="modal-badge">{planTypeLabel} Health Plan</span>
 
             <button
               className="modal-close-btn"
@@ -179,7 +118,7 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
           </h2>
 
           <p className="modal-subtitle">
-            Healthcare coverage designed exclusively for single policyholders
+            Healthcare coverage designed for {planTypeLabel.toLowerCase()} policyholders
           </p>
         </div>
 
@@ -223,7 +162,9 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
 
               <span className="plan-modal-stat-note">
                 {monthlyPremium !== undefined
-                  ? "per month (individual)"
+                  ? isFamilyPlan
+                    ? "starting per month (per member)"
+                    : "starting per month"
                   : "Monthly pricing unavailable"}
               </span>
             </div>
@@ -231,7 +172,7 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
             <div className="plan-modal-stat">
               <div className="plan-modal-stat-header">
                 <span className="plan-modal-stat-label">
-                  Individual Sum Insured
+                  {isFamilyPlan ? "Sum Insured (Per Member)" : "Sum Insured"}
                 </span>
 
                 <span className="plan-modal-stat-icon-wrap coverage">
@@ -342,116 +283,269 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
               </span>
 
               <p className="plan-modal-text">
-                {formatCurrency(annualPremium)} per year
+                Starting from {formatCurrency(annualPremium)} per year
               </p>
             </div>
           )}
 
-          <div className="plan-modal-section">
-            <div className="plan-modal-section-header">
-              <h3 className="plan-modal-section-title">
-                What is covered under this plan
-              </h3>
+          {activePricingRules.length > 1 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  Age-Band Pricing Schedule
+                </h3>
+                <span className="plan-modal-badge-pill">
+                  {activePricingRules.length} tiers
+                </span>
+              </div>
 
-              <span className="plan-modal-badge-pill">
-                Individual Only
-              </span>
+              <div className="plan-modal-pricing-table-wrap">
+                <table className="plan-modal-pricing-table">
+                  <thead>
+                    <tr>
+                      <th>Age Band</th>
+                      <th>Frequency</th>
+                      <th>Sum Insured</th>
+                      <th>Premium</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activePricingRules.map((rule, idx) => (
+                      <tr key={rule.id || idx}>
+                        <td>{rule.min_age}–{rule.max_age} yrs</td>
+                        <td style={{ textTransform: "capitalize" }}>{rule.premium_frequency}</td>
+                        <td>{formatCurrency(rule.coverage_amount)}</td>
+                        <td style={{ fontWeight: 700, color: "var(--primary-700)" }}>
+                          {formatCurrency(rule.premium_amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
+          )}
 
-            <ul className="plan-modal-bullet-list">
-              {coveredList.map((item) => (
-                <li
-                  key={item.title}
-                  className="plan-modal-bullet-item"
-                >
-                  <span
-                    className="plan-modal-bullet-icon"
-                    aria-hidden="true"
-                  >
-                    <svg
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M20 6 9 17l-5-5" />
-                    </svg>
-                  </span>
-
-                  <div className="plan-modal-bullet-text">
-                    <div className="plan-modal-bullet-line">
-                      <strong>{item.title}</strong>
-                      <span className="plan-modal-bullet-tag">
-                        {item.tag}
-                      </span>
-                    </div>
-
-                    <p className="plan-modal-bullet-desc">
-                      {item.description}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="plan-modal-section">
-            <div className="plan-modal-section-header">
-              <h3 className="plan-modal-section-title">
-                What's not covered
-              </h3>
-
-              <span className="plan-modal-badge-pill exclusion">
-                Exclusions
+          {isFamilyPlan && plan.family_config && (
+            <div className="plan-modal-about-box">
+              <span className="plan-modal-heading">
+                Family Configuration
               </span>
+              <div className="plan-modal-text" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--text-muted)" }}>Family Size:</span>
+                  <strong>{plan.family_config.min_members}–{plan.family_config.max_members} members</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--text-muted)" }}>Coverage Type:</span>
+                  <strong>{plan.family_config.coverage_type.replace(/_/g, " ")}</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--text-muted)" }}>Status:</span>
+                  <strong style={{ color: plan.family_config.is_active ? "var(--accent-emerald)" : "var(--text-muted)" }}>
+                    {plan.family_config.is_active ? "Active" : "Inactive"}
+                  </strong>
+                </div>
+              </div>
             </div>
+          )}
 
-            <ul className="plan-modal-bullet-list">
-              {notCoveredList.map((item) => (
-                <li
-                  key={item.title}
-                  className="plan-modal-bullet-item exclusion-item"
-                >
-                  <span
-                    className="plan-modal-bullet-icon exclusion-icon"
-                    aria-hidden="true"
+          {isFamilyPlan && plan.eligible_relationships && plan.eligible_relationships.length > 0 && (
+            <div className="plan-modal-about-box">
+              <span className="plan-modal-heading">
+                Eligible Relationships
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {plan.eligible_relationships.map((rel, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: "8px 12px",
+                      background: rel.is_active ? "var(--primary-50)" : "var(--bg-subtle)",
+                      borderRadius: "8px",
+                      border: rel.is_active ? "1px solid var(--primary-200)" : "1px solid var(--border-light)",
+                      minWidth: "140px",
+                      opacity: rel.is_active ? 1 : 0.6,
+                    }}
                   >
-                    <svg
-                      width="11"
-                      height="11"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </span>
-
-                  <div className="plan-modal-bullet-text">
-                    <div className="plan-modal-bullet-line">
-                      <strong>{item.title}</strong>
-
-                      <span className="plan-modal-bullet-tag exclusion">
-                        {item.tag}
-                      </span>
+                    <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "var(--text-main)" }}>
+                      {rel.relationship_type}
                     </div>
-
-                    <p className="plan-modal-bullet-desc">
-                      {item.description}
-                    </p>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "2px" }}>
+                      Age: {rel.min_age}–{rel.max_age} yrs
+                    </div>
                   </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {includedBenefits.length > 0 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  What is covered under this plan
+                </h3>
+
+                <span className="plan-modal-badge-pill">
+                  {planTypeLabel}
+                </span>
+              </div>
+
+              <ul className="plan-modal-bullet-list">
+                {includedBenefits.map((item) => (
+                  <li
+                    key={item.title}
+                    className="plan-modal-bullet-item"
+                  >
+                    <span
+                      className="plan-modal-bullet-icon"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+
+                    <div className="plan-modal-bullet-text">
+                      <div className="plan-modal-bullet-line">
+                        <strong>{item.title}</strong>
+                        <span className="plan-modal-bullet-tag">
+                          {item.tag}
+                        </span>
+                      </div>
+
+                      <p className="plan-modal-bullet-desc">
+                        {item.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {excludedBenefits.length > 0 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  Optional Benefits
+                </h3>
+
+                <span className="plan-modal-badge-pill">
+                  Add-ons
+                </span>
+              </div>
+
+              <ul className="plan-modal-bullet-list">
+                {excludedBenefits.map((item) => (
+                  <li
+                    key={item.title}
+                    className="plan-modal-bullet-item"
+                  >
+                    <span
+                      className="plan-modal-bullet-icon"
+                      aria-hidden="true"
+                      style={{ color: "var(--accent-amber)" }}
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="16" />
+                        <line x1="8" y1="12" x2="16" y2="12" />
+                      </svg>
+                    </span>
+
+                    <div className="plan-modal-bullet-text">
+                      <div className="plan-modal-bullet-line">
+                        <strong>{item.title}</strong>
+                        <span className="plan-modal-bullet-tag">
+                          {item.tag}
+                        </span>
+                      </div>
+
+                      <p className="plan-modal-bullet-desc">
+                        {item.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {conditions.length > 0 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  Conditions & Exclusions
+                </h3>
+
+                <span className="plan-modal-badge-pill exclusion">
+                  Important
+                </span>
+              </div>
+
+              <ul className="plan-modal-bullet-list">
+                {conditions.map((item) => (
+                  <li
+                    key={item.title}
+                    className="plan-modal-bullet-item exclusion-item"
+                  >
+                    <span
+                      className="plan-modal-bullet-icon exclusion-icon"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </span>
+
+                    <div className="plan-modal-bullet-text">
+                      <div className="plan-modal-bullet-line">
+                        <strong>{item.title}</strong>
+
+                        <span className="plan-modal-bullet-tag exclusion">
+                          {item.tag}
+                        </span>
+                      </div>
+
+                      <p className="plan-modal-bullet-desc">
+                        {item.description}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="plan-modal-footer">

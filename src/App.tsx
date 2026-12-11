@@ -4,6 +4,7 @@ import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 // Pages
 import { HomePage } from "./pages/public/HomePage";
+import { ExplorePlansPage } from "./pages/public/ExplorePlansPage";
 import { LoginPage } from "./pages/public/LoginPage";
 import { RegisterPage } from "./pages/public/RegisterPage";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
@@ -26,7 +27,7 @@ function App() {
           <Routes>
             {/* PUBLIC ROUTES */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/plans" element={<Navigate to="/" replace />} />
+            <Route path="/plans" element={<ExplorePlansPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/contact" element={<ContactUs />} />
