@@ -146,6 +146,8 @@ export const ApplicationPage: React.FC = () => {
     date_of_birth: "",
     gender: "",
     relationship_type: "",
+    disease_ids: [],
+    other_disease_description: null,
   });
 
   // Disease selection state
@@ -392,7 +394,7 @@ export const ApplicationPage: React.FC = () => {
   const handleFamilyMemberChange = (
     index: number,
     field: keyof FamilyMember,
-    value: string
+    value: string | string[] | null
   ) => {
     setFamilyMembers((prev) =>
       prev.map((member, i) =>
@@ -514,6 +516,12 @@ export const ApplicationPage: React.FC = () => {
           setError(`Please select relationship for Family Member ${i + 1}.`);
           return;
         }
+        if (member.other_disease_description!==null && !member.other_disease_description.trim()){
+          setError(
+            `Please enter other disease description for family member ${i + 1}.`
+          );
+          return
+        }
       }
     }
     // Validate medical history vs disease selection
@@ -557,6 +565,8 @@ export const ApplicationPage: React.FC = () => {
           date_of_birth: member.date_of_birth,
           gender: member.gender,
           relationship_type: member.relationship_type,
+          disease_ids: member.disease_ids,
+          other_disease_description: member.other_disease_description?.trim() || null,
         })) : [],
         disease_ids: selectedDiseaseIds,
         other_disease_description: otherDiseaseSelected ? otherDiseaseDescription.trim() : null,
@@ -1202,6 +1212,72 @@ export const ApplicationPage: React.FC = () => {
                     </select>
                   </div>
 
+                  {/* Family Member Medical Declaration */}
+                  <div className="app-field">
+                    <label className="app-label">
+                      Medical History / Declared Diseases
+                    </label>
+
+                    <p className="app-section-subtitle">
+                      Select the diseases applicable to this family member.
+                    </p>
+
+                    {diseases.map((disease) => (
+                      <label
+                        key={disease.id}
+                        className="app-checkbox-label"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={member.disease_ids.includes(disease.id)}
+                          onChange={(e) => {
+                            const updatedDiseaseIds = e.target.checked
+                              ? [...member.disease_ids, disease.id]
+                              : member.disease_ids.filter(
+                                (id) => id !== disease.id
+                              );
+
+                            handleFamilyMemberChange(
+                              index,
+                              "disease_ids",
+                              updatedDiseaseIds
+                            );
+                          }}
+                        />
+                        {disease.name}
+                      </label>
+                    ))}
+
+                    <label className="app-checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={member.other_disease_description !== null}
+                        onChange={(e) =>
+                          handleFamilyMemberChange(
+                            index,
+                            "other_disease_description",
+                            e.target.checked ? "" : null
+                          )
+                        }
+                      />
+                      Other Disease
+                    </label>
+                    {member.other_disease_description !== null && (
+                      <textarea
+                        className="app-input"
+                        value={member.other_disease_description}
+                        onChange={(e) =>
+                          handleFamilyMemberChange(
+                            index,
+                            "other_disease_description",
+                            e.target.value
+                          )
+                        }
+                        placeholder="Describe the other disease"
+                        maxLength={500}
+                      />
+                    )}
+                  </div>
                 </div>
               ))}
 

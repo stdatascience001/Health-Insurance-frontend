@@ -17,7 +17,6 @@ export interface ContactInquiryResponse {
     message: string;
 }
 
-
 export const createContactInquiry = async (
     payload: ContactInquiryPayload
 ): Promise<ContactInquiryResponse> => {

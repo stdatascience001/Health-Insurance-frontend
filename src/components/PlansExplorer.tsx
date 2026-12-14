@@ -116,8 +116,6 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
     initialAgeFromDob !== null ? String(initialAgeFromDob) : ""
   );
   const [inspectingPlan, setInspectingPlan] = useState<Plan | null>(null);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [showCompareModal, setShowCompareModal] = useState(false);
 
   const navigate = useNavigate();
   const { isAuthenticated, isAdmin } = useAuth();
@@ -229,10 +227,6 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
     return sorted;
   }, [plans, selectedType, parsedAge, searchQuery, sortBy, billingFreq]);
 
-  const comparePlans = useMemo(
-    () => plans.filter((p) => compareIds.includes(p.id)),
-    [plans, compareIds]
-  );
 
   const hasActiveFilters =
     selectedType !== "all" || searchQuery.trim() !== "" || parsedAge !== null || sortBy !== "recommended";
@@ -247,18 +241,6 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
       next.delete("childDob");
       setSearchParams(next, { replace: true });
     }
-  };
-
-  const toggleCompare = (planId: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(planId)) {
-        return prev.filter((id) => id !== planId);
-      }
-      if (prev.length >= 3) {
-        return [...prev.slice(1), planId];
-      }
-      return [...prev, planId];
-    });
   };
 
   const handleBuy = (plan: Plan) => {
@@ -516,20 +498,17 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
 
             const includedBenefits = (plan.benefits ?? []).filter((b) => b.is_included);
             const activeRelationships = (plan.eligible_relationships ?? []).filter((r) => r.is_active);
-            const isSelectedForCompare = compareIds.includes(plan.id);
             const isHighestCover = highestCoveragePlanId === plan.id;
 
             return (
               <article
                 key={plan.id}
-                className={`explore-plan-card theme-${theme} ${
-                  isSelectedForCompare ? "is-comparing" : ""
-                }`}
+                className={`explore-plan-card theme-${theme}`}
               >
                 <div className={`explore-card-accent theme-${theme}`} />
 
                 <div className="explore-card-body">
-                  {/* Top Badges & Compare Toggle */}
+                  {/* Top Badges */}
                   <div className="explore-card-top">
                     <div className="explore-card-badges">
                       <span className={`explore-type-badge theme-${theme}`}>
@@ -543,27 +522,6 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
                         </span>
                       )}
                     </div>
-
-                    <button
-                      type="button"
-                      className={`explore-compare-toggle ${isSelectedForCompare ? "active" : ""}`}
-                      onClick={() => toggleCompare(plan.id)}
-                      aria-pressed={isSelectedForCompare}
-                      title={
-                        isSelectedForCompare
-                          ? "Remove from comparison"
-                          : "Add to side-by-side comparison (up to 3)"
-                      }
-                    >
-                      <span className="compare-check-box" aria-hidden="true">
-                        {isSelectedForCompare && (
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2">
-                            <path d="M20 6 9 17l-5-5" />
-                          </svg>
-                        )}
-                      </span>
-                      <span>{isSelectedForCompare ? "Comparing" : "Compare"}</span>
-                    </button>
                   </div>
 
                   {/* Plan Title & Description */}
@@ -643,16 +601,28 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
                   {theme === "family" && activeRelationships.length > 0 && (
                     <div className="explore-relationships-box">
                       <span className="explore-rel-label">Covers:</span>
+
                       <div className="explore-rel-chips">
                         {activeRelationships.slice(0, 3).map((rel, idx) => (
                           <span key={rel.id || idx} className="explore-rel-chip">
                             {rel.relationship_type}
                           </span>
                         ))}
+
                         {activeRelationships.length > 3 && (
-                          <span className="explore-rel-more">
-                            +{activeRelationships.length - 3} more
-                          </span>
+                          <div className="explore-rel-more-wrapper">
+                            <span className="explore-rel-more">
+                              +{activeRelationships.length - 3} more
+                            </span>
+
+                            <div className="explore-rel-tooltip">
+                              {activeRelationships.slice(3).map((rel, idx) => (
+                                <span key={rel.id || idx} className="explore-rel-tooltip-item">
+                                  {rel.relationship_type}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -725,243 +695,12 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
         </div>
       )}
 
-      {/* Floating Comparison Bar */}
-      {comparePlans.length > 0 && (
-        <div className="compare-tray" role="region" aria-label="Selected plans for comparison">
-          <div className="compare-tray-inner">
-            <div className="compare-tray-left">
-              <span className="compare-tray-title">
-                Compare Plans ({comparePlans.length}/3)
-              </span>
-              <div className="compare-tray-chips">
-                {comparePlans.map((p) => (
-                  <span key={p.id} className="compare-tray-chip">
-                    <span>{p.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleCompare(p.id)}
-                      aria-label={`Remove ${p.name} from comparison`}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="compare-tray-actions">
-              <button
-                type="button"
-                className="compare-clear-btn"
-                onClick={() => setCompareIds([])}
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                disabled={comparePlans.length < 2}
-                onClick={() => setShowCompareModal(true)}
-                title={
-                  comparePlans.length < 2
-                    ? "Select at least 2 plans to compare side by side"
-                    : "Open side-by-side plan comparison"
-                }
-              >
-                {comparePlans.length < 2
-                  ? "Select 1 more to compare"
-                  : `Compare ${comparePlans.length} Plans`}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Plan Details Modal */}
       <PlanDetailsModal
         plan={inspectingPlan}
         onClose={() => setInspectingPlan(null)}
       />
-
-      {/* Side-by-Side Comparison Modal */}
-      {showCompareModal && comparePlans.length >= 2 && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setShowCompareModal(false)}
-        >
-          <div
-            className="modal-card compare-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="compare-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header-banner plan-modal-header">
-              <div className="modal-header-top">
-                <span className="modal-badge">Side-by-Side Comparison</span>
-                <button
-                  type="button"
-                  className="modal-close-btn"
-                  onClick={() => setShowCompareModal(false)}
-                  aria-label="Close comparison modal"
-                >
-                  ✕
-                </button>
-              </div>
-              <h2 className="modal-title" id="compare-modal-title">
-                Compare Selected Insurance Plans
-              </h2>
-              <p className="modal-subtitle">
-                Review premiums, sum insured, age eligibility, and included benefits side by side.
-              </p>
-            </div>
-
-            <div className="compare-modal-body">
-              <div className="compare-table-wrap">
-                <table className="compare-table">
-                  <thead>
-                    <tr>
-                      <th>Feature</th>
-                      {comparePlans.map((p) => (
-                        <th key={p.id}>
-                          <div className="compare-th-plan">
-                            <span className={`explore-type-badge theme-${getPlanTypeTheme(p.plan_type)}`}>
-                              {formatPlanTypeLabel(p.plan_type)}
-                            </span>
-                            <strong>{p.name}</strong>
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Monthly Premium</td>
-                      {comparePlans.map((p) => {
-                        const r = getLowestRuleForFrequency(
-                          (p.pricing_rules ?? []).filter((x) => x.is_active),
-                          "monthly",
-                          parsedAge
-                        );
-                        return (
-                          <td key={p.id} className="compare-val-strong">
-                            {r ? `${formatCurrency(r.premium_amount)} / mo` : "—"}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    <tr>
-                      <td>Annual Premium</td>
-                      {comparePlans.map((p) => {
-                        const r = getLowestRuleForFrequency(
-                          (p.pricing_rules ?? []).filter((x) => x.is_active),
-                          "annual",
-                          parsedAge
-                        );
-                        return (
-                          <td key={p.id} className="compare-val-strong">
-                            {r ? `${formatCurrency(r.premium_amount)} / yr` : "—"}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    <tr>
-                      <td>Max Sum Insured</td>
-                      {comparePlans.map((p) => {
-                        const cov = getHighestCoverage(
-                          (p.pricing_rules ?? []).filter((x) => x.is_active),
-                          parsedAge
-                        );
-                        return (
-                          <td key={p.id} className="compare-val-emerald">
-                            {cov > 0 ? formatCurrency(cov) : "—"}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    <tr>
-                      <td>Policy Term</td>
-                      {comparePlans.map((p) => (
-                        <td key={p.id}>{p.duration_months} months</td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td>Entry Age</td>
-                      {comparePlans.map((p) => (
-                        <td key={p.id}>
-                          {p.min_entry_age} – {p.max_entry_age} years
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td>Members Covered</td>
-                      {comparePlans.map((p) => (
-                        <td key={p.id}>
-                          {p.plan_type === "family" && p.family_config
-                            ? `${p.family_config.min_members}–${p.family_config.max_members} members`
-                            : "1 policyholder"}
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td>Included Benefits</td>
-                      {comparePlans.map((p) => {
-                        const inc = (p.benefits ?? []).filter((b) => b.is_included);
-                        return (
-                          <td key={p.id}>
-                            {inc.length > 0 ? (
-                              <ul className="compare-benefit-list">
-                                {inc.slice(0, 5).map((b, idx) => (
-                                  <li key={b.id || idx}>✓ {b.benefit_name}</li>
-                                ))}
-                                {inc.length > 5 && (
-                                  <li className="compare-benefit-more">
-                                    +{inc.length - 5} more
-                                  </li>
-                                )}
-                              </ul>
-                            ) : (
-                              "Standard coverage"
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                    <tr>
-                      <td>Exclusions / Conditions</td>
-                      {comparePlans.map((p) => (
-                        <td key={p.id}>
-                          {(p.conditions ?? []).length > 0
-                            ? `${p.conditions.length} listed`
-                            : "None listed"}
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      <td />
-                      {comparePlans.map((p) => (
-                        <td key={p.id}>
-                          <button
-                            type="button"
-                            className="primary-btn"
-                            style={{ width: "100%", justifyContent: "center" }}
-                            onClick={() => {
-                              setShowCompareModal(false);
-                              handleBuy(p);
-                            }}
-                          >
-                            Apply →
-                          </button>
-                        </td>
-                      ))}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

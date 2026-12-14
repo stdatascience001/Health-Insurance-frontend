@@ -25,6 +25,14 @@ export interface AdminDashboardStats {
   total_policies?: number;
 }
 
+export interface CustomerOverview {
+  customer_id: string;
+  total_applications: number;
+  total_policies: number;
+  total_plans_purchased: number;
+  active_policies: number;
+}
+
 // Fetch dashboard statistics (Admin only)
 export const getAdminDashboard = async (token: string): Promise<AdminDashboardStats> => {
   const response = await fetch(`${API_URL}/admin/dashboard`, {
@@ -56,6 +64,21 @@ export const getAdminCustomers = async (token: string): Promise<Customer[]> => {
 
   return response.json();
 };
+
+//Fetch the customer stats (Admin only)
+export const getCustomerOverview = async (token: string, customerId: string): Promise<CustomerOverview> => {
+  const response = await fetch(`${API_URL}/admin/${customerId}/overview`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.details || "Failed to fetch the customer overview.");
+  }
+  return response.json()
+}
 
 // Fetch customer by ID (Admin only)
 export const getCustomerById = async (token: string, customerId: string): Promise<Customer> => {

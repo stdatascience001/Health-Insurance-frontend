@@ -30,13 +30,13 @@ export const CustomerDashboard: React.FC = () => {
 
   //Policy cancellation Request...
   const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
+  const [selectedFamilyPolicy, setSelectedFamilyPolicy] = useState<Policy | null>(null);
   const [cancellationReason, setCancellationReason] = useState("");
   const [additionalComments, setAdditionalComments] = useState("");
   const [submittingCancellation, setSubmittingCancellation] = useState(false);
   const [cancellationMessage, setCancellationMessage] = useState("");
   const [cancellationError, setCancellationError] = useState("");
-  const [pendingCancellationPolicyIds, setPendingCancellationPolicyIds] =
-    useState<string[]>([]);
+  const [pendingCancellationPolicyIds, setPendingCancellationPolicyIds] = useState<string[]>([]);
 
   // Tab state
   const [activeTab, setActiveTab] = useState<"policies" | "applications">("policies");
@@ -483,29 +483,6 @@ export const CustomerDashboard: React.FC = () => {
                             + Child: {policy.child_dependent.full_name}
                           </div>
                         )}
-                        {policy.diseases && policy.diseases.length > 0 && (
-                          <div
-                            style={{
-                              fontSize: "0.72rem",
-                              color: "var(--accent-amber)",
-                              marginTop: "4px",
-                            }}
-                          >
-                            <div style={{ fontWeight: 600, marginBottom: "2px" }}>
-                              Declared Conditions ({policy.diseases.length}):
-                            </div>
-                            {policy.diseases.map((d, idx) => (
-                              <div key={idx} style={{ marginLeft: "8px" }}>
-                                • {d.name} – {d.waiting_period_months} Months
-                                {d.is_other_disease && d.other_disease_description && (
-                                  <span style={{ color: "var(--text-muted)", marginLeft: "4px" }}>
-                                    ({d.other_disease_description})
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
                       </td>
 
                       <td>
@@ -571,6 +548,22 @@ export const CustomerDashboard: React.FC = () => {
                         </span>
                       </td>
                       <td>
+                        {/* VIEW FAMILY DETAILS BUTTON */}
+                        {policy.family_members && policy.family_members.length > 0 && (
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            style={{
+                              fontSize: "0.78rem",
+                              padding: "6px 10px",
+                              marginBottom: "8px",
+                              whiteSpace: "nowrap",
+                            }}
+                            onClick={() => setSelectedFamilyPolicy(policy)}
+                          >
+                            View Family Details
+                          </button>
+                        )}
                         {policy.cancellation_request?.status === "pending" ? (
                           <span
                             style={{
@@ -914,6 +907,185 @@ export const CustomerDashboard: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* FAMILY DETAILS MODAL */}
+      {selectedFamilyPolicy && (
+        <div
+          onClick={() => setSelectedFamilyPolicy(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            className="content-card"
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: "750px",
+              padding: "1.75rem",
+              borderRadius: "14px",
+              maxHeight: "85vh",
+              overflowY: "auto",
+            }}
+          >
+            {/* MODAL HEADER */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.25rem",
+              }}
+            >
+              <div>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "1.2rem",
+                    color: "var(--text-main)",
+                  }}
+                >
+                  Covered Family Members
+                </h3>
+
+                <p
+                  style={{
+                    margin: "6px 0 0",
+                    fontSize: "0.85rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  Policy: {selectedFamilyPolicy.policy_number}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedFamilyPolicy(null)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  fontSize: "1.3rem",
+                  cursor: "pointer",
+                  color: "var(--text-muted)",
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* FAMILY MEMBERS */}
+            <div style={{ display: "grid", gap: "16px" }}>
+              {selectedFamilyPolicy.family_members?.map((member) => (
+                <div
+                  key={member.id}
+                  style={{
+                    border: "1px solid var(--border-light)",
+                    borderRadius: "10px",
+                    padding: "16px",
+                    background: "var(--bg-subtle)",
+                  }}
+                >
+                  <h4
+                    style={{
+                      margin: "0 0 12px",
+                      color: "var(--text-main)",
+                      fontSize: "1rem",
+                    }}
+                  >
+                    {member.full_name}
+                  </h4>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                      gap: "12px",
+                      fontSize: "0.85rem",
+                    }}
+                  >
+                    <div>
+                      <strong>Relationship:</strong>{" "}
+                      <span style={{ textTransform: "capitalize" }}>
+                        {member.relationship_type}
+                      </span>
+                    </div>
+
+                    <div>
+                      <strong>Date of Birth:</strong> {member.date_of_birth}
+                    </div>
+
+                    <div>
+                      <strong>Gender:</strong>{" "}
+                      <span style={{ textTransform: "capitalize" }}>
+                        {member.gender}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: "14px" }}>
+                    <strong style={{ fontSize: "0.88rem" }}>
+                      Declared Conditions ({member.diseases.length})
+                    </strong>
+
+                    {member.diseases.length > 0 ? (
+                      member.diseases.map((disease, index) => (
+                        <div
+                          key={`${member.id}-${index}`}
+                          style={{
+                            marginTop: "8px",
+                            padding: "10px",
+                            background: "white",
+                            borderRadius: "7px",
+                            fontSize: "0.84rem",
+                          }}
+                        >
+                          <div style={{ fontWeight: 600 }}>
+                            {disease.name}
+                          </div>
+
+                          <div style={{ color: "var(--text-muted)", marginTop: "4px" }}>
+                            Waiting Period: {disease.waiting_period_months} Months
+                          </div>
+
+                          {disease.is_other_disease &&
+                            disease.other_disease_description && (
+                              <div style={{ color: "var(--text-muted)", marginTop: "4px" }}>
+                                Description: {disease.other_disease_description}
+                              </div>
+                            )}
+                        </div>
+                      ))
+                    ) : (
+                      <p style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>
+                        No declared conditions.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* FOOTER */}
+            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "20px" }}>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setSelectedFamilyPolicy(null)}
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

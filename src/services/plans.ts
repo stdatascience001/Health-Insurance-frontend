@@ -14,10 +14,7 @@ export function formatCurrency(amount: number | string | undefined | null) {
   }).format(value);
 }
 
-// -----------------------------
 // Types
-// -----------------------------
-
 export interface PlanPricingRule {
   id?: string;
   min_age: number;
@@ -115,10 +112,7 @@ async function getErrorMessage(response: Response, fallback: string) {
   return message;
 }
 
-// -----------------------------
 // Public: Get Available Plans
-// -----------------------------
-
 export const getAvailablePlans = async (): Promise<Plan[]> => {
   const response = await fetch(
     `${API_URL}/admin/plans/available/plans`
@@ -133,10 +127,7 @@ export const getAvailablePlans = async (): Promise<Plan[]> => {
   return response.json();
 };
 
-// -----------------------------
 // Admin: Get All Plans
-// -----------------------------
-
 export const getAllPlans = async (token: string): Promise<Plan[]> => {
   const response = await fetch(`${API_URL}/admin/plans/`, {
     headers: {
@@ -153,10 +144,7 @@ export const getAllPlans = async (token: string): Promise<Plan[]> => {
   return response.json();
 };
 
-// -----------------------------
 // Admin: Get Plan By ID
-// -----------------------------
-
 export const getPlanById = async (
   token: string,
   planId: string
@@ -179,10 +167,7 @@ export const getPlanById = async (
   return response.json();
 };
 
-// -----------------------------
 // Admin: Create Plan
-// -----------------------------
-
 export const createPlan = async (
   token: string,
   plan: PlanCreate
@@ -205,10 +190,7 @@ export const createPlan = async (
   return response.json();
 };
 
-// -----------------------------
 // Admin: Update Complete Plan
-// -----------------------------
-
 export const updatePlan = async (
   token: string,
   planId: string,

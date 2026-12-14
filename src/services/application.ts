@@ -18,8 +18,26 @@ export interface FamilyMember {
   date_of_birth: string;
   gender: string;
   relationship_type: string;
+  disease_ids: string[];
+  other_disease_description: string | null;
 }
 
+export interface FamilyMemberDisease {
+  id: string | null;
+  name: string;
+  is_other_disease: boolean;
+  other_disease_description: string | null;
+  waiting_period_months: number;
+}
+
+export interface ApplicationFamilyMember {
+  id: string;
+  full_name: string;
+  date_of_birth: string;
+  gender: string;
+  relationship_type: string;
+  diseases: FamilyMemberDisease[];
+}
 export interface InsuranceApplication {
   id: string;
   customer_id: string;
@@ -48,6 +66,7 @@ export interface InsuranceApplication {
   customer_email?: string;
   child_dependent?: ChildDependent | null;
   diseases?: { id: string | null; name: string; is_other_disease?: boolean; other_disease_description?: string | null; waiting_period_months: number }[];
+  family_members?: ApplicationFamilyMember[];
 }
 
 export interface InsuranceApplicationCreate {

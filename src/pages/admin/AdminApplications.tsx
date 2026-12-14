@@ -346,17 +346,17 @@ export const AdminApplications: React.FC = () => {
             <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
               <div className="search-box">
                 <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
                 <input
-                type="text"
-                className="form-input"
-                placeholder="Search applicant or plan..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ width: "260px" }}
-              />
+                  type="text"
+                  className="form-input"
+                  placeholder="Search applicant or plan..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  style={{ width: "260px" }}
+                />
               </div>
 
               <div style={{ display: "flex", gap: "6px" }}>
@@ -674,16 +674,16 @@ export const AdminApplications: React.FC = () => {
               <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="Search policy number, customer, plan..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ width: "320px" }}
-                  />
-                  </div>
+              </svg>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Search policy number, customer, plan..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                style={{ width: "320px" }}
+              />
+            </div>
             <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
               Total Issued: {filteredPolicies.length}
             </span>
@@ -946,33 +946,6 @@ export const AdminApplications: React.FC = () => {
                       </div>
                     </div>
                   )}
-
-                  {/* Other Diseases */}
-                  {inspectingApp.diseases.filter(d => d.is_other_disease).length > 0 && (
-                    <div>
-                      <span style={{ fontSize: "0.7rem", color: "#92400e", display: "block", marginBottom: "6px", fontWeight: 600 }}>
-                        Customer-Entered ({inspectingApp.diseases.filter(d => d.is_other_disease).length})
-                      </span>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                        {inspectingApp.diseases.filter(d => d.is_other_disease).map((disease, index) => (
-                          <span
-                            key={`other-${index}`}
-                            style={{
-                              background: "#fef3c7",
-                              color: "#92400e",
-                              padding: "4px 10px",
-                              borderRadius: "12px",
-                              fontSize: "0.8rem",
-                              fontWeight: 600,
-                              border: "1px solid #fde68a",
-                            }}
-                          >
-                            {disease.other_disease_description || disease.name} – {disease.waiting_period_months} Months
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -1015,6 +988,142 @@ export const AdminApplications: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Relationship Details - Horizontal */}
+
+              {/* Family Members */}
+              {inspectingApp.family_members &&
+                inspectingApp.family_members.length > 0 && (
+                  <div
+                    style={{
+                      padding: "1rem",
+                      background: "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)",
+                      borderRadius: "8px",
+                      border: "1px solid #bfdbfe",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "0.8rem",
+                        color: "#1e40af",
+                        display: "block",
+                        marginBottom: "12px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      Included Family Members ({inspectingApp.family_members.length})
+                    </span>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                      {inspectingApp.family_members.map((member, index) => (
+                        <div
+                          key={member.id || index}
+                          style={{
+                            padding: "12px",
+                            background: "#ffffff",
+                            border: "1px solid #bfdbfe",
+                            borderRadius: "8px",
+                          }}
+                        >
+                          {/* Member Details */}
+                          <div
+                            style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(4, 1fr)",
+                              gap: "10px",
+                              marginBottom: "12px",
+                            }}
+                          >
+                            <div>
+                              <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>
+                                Name
+                              </span>
+                              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                                {member.full_name}
+                              </span>
+                            </div>
+
+                            <div>
+                              <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>
+                                Relationship
+                              </span>
+                              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b", textTransform: "capitalize" }}>
+                                {member.relationship_type}
+                              </span>
+                            </div>
+
+                            <div>
+                              <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>
+                                Date of Birth
+                              </span>
+                              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b" }}>
+                                {member.date_of_birth}
+                              </span>
+                            </div>
+
+                            <div>
+                              <span style={{ fontSize: "0.7rem", color: "#64748b", display: "block" }}>
+                                Gender
+                              </span>
+                              <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#1e293b", textTransform: "capitalize" }}>
+                                {member.gender}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Member Diseases */}
+                          {member.diseases && member.diseases.length > 0 ? (
+                            <div
+                              style={{
+                                borderTop: "1px solid #e2e8f0",
+                                paddingTop: "10px",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "0.7rem",
+                                  color: "#92400e",
+                                  display: "block",
+                                  marginBottom: "8px",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                Declared Diseases ({member.diseases.length})
+                              </span>
+
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                                {member.diseases.map((disease, diseaseIndex) => (
+                                  <span
+                                    key={disease.id || `disease-${diseaseIndex}`}
+                                    style={{
+                                      background: disease.is_other_disease ? "#fef3c7" : "#fffbeb",
+                                      color: "#92400e",
+                                      padding: "5px 10px",
+                                      borderRadius: "12px",
+                                      fontSize: "0.78rem",
+                                      fontWeight: 600,
+                                      border: "1px solid #fde68a",
+                                    }}
+                                  >
+                                    {disease.is_other_disease
+                                      ? disease.other_disease_description || disease.name
+                                      : disease.name}
+                                    {" – "}
+                                    {disease.waiting_period_months} Months
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: "0.8rem", color: "#64748b" }}>
+                              No diseases declared.
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               {/* Applicant Details - Horizontal */}
               <div
