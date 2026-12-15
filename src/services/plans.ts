@@ -115,7 +115,7 @@ async function getErrorMessage(response: Response, fallback: string) {
 // Public: Get Available Plans
 export const getAvailablePlans = async (): Promise<Plan[]> => {
   const response = await fetch(
-    `${API_URL}/admin/plans/available/plans`
+    `${API_URL}/admin/plans/available/plans`,
   );
 
   if (!response.ok) {
