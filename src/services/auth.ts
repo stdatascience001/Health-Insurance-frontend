@@ -22,6 +22,9 @@ export interface LoginResponse {
   access_token: string;
   token_type: string;
 }
+export interface GoogleLoginRequest {
+  credential: string;
+}
 
 export interface CustomerProfile {
   id: string;
@@ -75,6 +78,34 @@ export const loginUser = async (
 
   if (!response.ok) {
     let errorMsg = resData.detail || "Invalid email or password.";
+
+    if (Array.isArray(resData.detail)) {
+      errorMsg = resData.detail
+        .map((d: { msg?: string }) => d.msg)
+        .filter(Boolean)
+        .join(", ");
+    }
+
+    throw new Error(errorMsg);
+  }
+
+  return resData;
+};
+
+export const googleLoginUser = async (
+  data: GoogleLoginRequest
+): Promise<LoginResponse> => {
+  const response = await fetch(`${API_URL}/auth/google`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    let errorMsg = resData.detail || "Google login failed.";
 
     if (Array.isArray(resData.detail)) {
       errorMsg = resData.detail

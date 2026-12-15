@@ -39,9 +39,6 @@ export const RegisterPage: React.FC = () => {
       try {
         const data = await getAvailablePlans();
         setPlans(data);
-        if (!selectedPlanId && data.length > 0) {
-          setSelectedPlanId(data[0].id);
-        }
       } catch (err) {
         console.error("Failed to load plans for registration:", err);
       }
@@ -246,7 +243,7 @@ export const RegisterPage: React.FC = () => {
               <input
                 type="text"
                 className="form-input"
-                placeholder="e.g. Rahul Sharma"
+                placeholder="Alex Costa"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 minLength={2}
@@ -271,7 +268,7 @@ export const RegisterPage: React.FC = () => {
               <input
                 type="email"
                 className="form-input"
-                placeholder="e.g. rahul@example.com"
+                placeholder="alex@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 maxLength={150}
@@ -293,7 +290,7 @@ export const RegisterPage: React.FC = () => {
               <input
                 type="tel"
                 className="form-input"
-                placeholder="e.g. +91 98765 43210"
+                placeholder="98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={20}
