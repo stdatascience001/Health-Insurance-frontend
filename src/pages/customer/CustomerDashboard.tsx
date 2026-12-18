@@ -36,7 +36,6 @@ export const CustomerDashboard: React.FC = () => {
   const [submittingCancellation, setSubmittingCancellation] = useState(false);
   const [cancellationMessage, setCancellationMessage] = useState("");
   const [cancellationError, setCancellationError] = useState("");
-  const [pendingCancellationPolicyIds, setPendingCancellationPolicyIds] = useState<string[]>([]);
 
   // Tab state
   const [activeTab, setActiveTab] = useState<"policies" | "applications">("policies");

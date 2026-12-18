@@ -1,13 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { loginUser, setupSuperAdminMFA, verifySuperAdminMFASetup, verifySuperAdminMFA, googleLoginUser } from "../../services/auth";
+import { loginUser, setupSuperAdminMFA, verifySuperAdminMFASetup, verifySuperAdminMFA, googleLoginUser, AuthApiError } from "../../services/auth";
 import { GoogleLogin } from "@react-oauth/google";
+
+
+const getLockoutStorageKey = (email: string) =>
+  `healthInsuranceLoginLockout:${email.trim().toLowerCase()}`;
+
+const BAN_NOTICE_KEY = "account_banned_notice";
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isLoginLocked, setIsLoginLocked] = useState(false);
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [showErrorToast, setShowErrorToast] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{
     email?: string;
@@ -30,6 +39,122 @@ export const LoginPage: React.FC = () => {
   const [challengeToken, setChallengeToken] = useState("");
   const [qrCode, setQrCode] = useState("");
   const [mfaCode, setMfaCode] = useState("");
+
+
+  // Restore the countdown when the email is entered or the page is refreshed.
+  useEffect(() => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail) return;
+
+    const storageKey = getLockoutStorageKey(normalizedEmail);
+    const savedExpiry = localStorage.getItem(storageKey);
+
+    if (!savedExpiry) {
+      setLockoutSeconds(0);
+      setIsLoginLocked(false);
+      return;
+    }
+
+    const remainingSeconds = Math.ceil(
+      (Number(savedExpiry) - Date.now()) / 1000
+    );
+
+    if (remainingSeconds > 0) {
+      setLockoutSeconds(remainingSeconds);
+      setIsLoginLocked(true);
+    } else {
+      localStorage.removeItem(storageKey);
+      setLockoutSeconds(0);
+      setIsLoginLocked(false);
+    }
+  }, [email]);
+
+  // Update the countdown every second.
+  // Update the countdown every second.
+  useEffect(() => {
+    if (lockoutSeconds <= 0) {
+      setIsLoginLocked(false);
+      return;
+    }
+
+    setIsLoginLocked(true);
+
+    const timer = setInterval(() => {
+      setLockoutSeconds((prev) => Math.max(prev - 1, 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [lockoutSeconds > 0]);
+
+  // Synchronize lockout changes across browser tabs.
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      if (!normalizedEmail) return;
+
+      const storageKey = getLockoutStorageKey(normalizedEmail);
+
+      if (event.key !== storageKey) return;
+
+      if (!event.newValue) {
+        setLockoutSeconds(0);
+        setIsLoginLocked(false);
+        return;
+      }
+
+      const remainingSeconds = Math.ceil(
+        (Number(event.newValue) - Date.now()) / 1000
+      );
+
+      if (remainingSeconds > 0) {
+        setLockoutSeconds(remainingSeconds);
+        setIsLoginLocked(true);
+      } else {
+        setLockoutSeconds(0);
+        setIsLoginLocked(false);
+        localStorage.removeItem(storageKey);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [email]);
+  // Message disapprea after 3 seconds
+  useEffect(() => {
+    if (!error) {
+      setShowErrorToast(false);
+      return;
+    }
+
+    setShowErrorToast(true);
+
+    const hideTimer = setTimeout(() => {
+      setShowErrorToast(false);
+    }, 2700);
+
+    const clearTimer = setTimeout(() => {
+      setError("");
+    }, 3000);
+
+    return () => {
+      clearTimeout(hideTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [error]);
+
+  useEffect(() => {
+    const banMessage = sessionStorage.getItem(BAN_NOTICE_KEY);
+
+    if (banMessage) {
+      sessionStorage.removeItem(BAN_NOTICE_KEY);
+      setError(banMessage);
+    }
+  }, []);
 
   // If already authenticated, redirect to appropriate portal
   React.useEffect(() => {
@@ -70,6 +195,9 @@ export const LoginPage: React.FC = () => {
   };
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isLoginLocked || lockoutSeconds > 0) {
+      return;
+    }
     setError("");
 
     if (!validateLoginForm()) {
@@ -125,7 +253,28 @@ export const LoginPage: React.FC = () => {
       }
     } catch (err) {
       console.error("Login failed:", err);
-      setError(err instanceof Error ? err.message : "Invalid email or password.");
+
+      if (err instanceof AuthApiError && err.status === 429) {
+        const seconds = err.lockoutSeconds ?? 0;
+
+        if (seconds > 0) {
+          const expiryTime = Date.now() + seconds * 1000;
+
+          localStorage.setItem(
+            getLockoutStorageKey(email),
+            expiryTime.toString()
+          );
+
+          setIsLoginLocked(true);
+          setLockoutSeconds(seconds);
+        }
+
+        setError(err.message);
+      } else {
+        setError(
+          err instanceof Error ? err.message : "Invalid email or password."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -239,8 +388,29 @@ export const LoginPage: React.FC = () => {
           onSubmit={authStep === "login" ? handleSubmit : handleMfaVerification}
         >
           {error && (
-            <div className="toast-banner error" style={{ margin: "0 0 0.5rem 0" }}>
+            <div
+              className="toast-banner error"
+              style={{
+                position: "fixed",
+                top: "20px",
+                right: "20px",
+                zIndex: 9999,
+                width: "auto",
+                minWidth: "280px",
+                maxWidth: "400px",
+                margin: 0,
+                boxShadow: "0 4px 15px rgba(0,0,0,0.15)",
+
+                opacity: showErrorToast ? 1 : 0,
+                transform: showErrorToast
+                  ? "translateY(0)"
+                  : "translateY(-15px)",
+                transition: "opacity 300ms ease, transform 300ms ease",
+                pointerEvents: showErrorToast ? "auto" : "none",
+              }}
+            >
               <span>⚠ {error}</span>
+
               <button
                 type="button"
                 style={{
@@ -254,6 +424,17 @@ export const LoginPage: React.FC = () => {
               >
                 ✕
               </button>
+            </div>
+          )}
+          {/* Timeout error  */}
+          {isLoginLocked && (
+            <div style={{ color: "#ff0000d8", textAlign: "center", fontWeight: 600 }}>
+              Try again after{" "}
+              {Math.floor(lockoutSeconds / 60)
+                .toString()
+                .padStart(2, "0")}
+              :
+              {(lockoutSeconds % 60).toString().padStart(2, "0")}
             </div>
           )}
 
@@ -275,6 +456,7 @@ export const LoginPage: React.FC = () => {
                     className="form-input"
                     placeholder="name@example.com"
                     value={email}
+                    disabled={loading}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setFieldErrors((prev) => ({ ...prev, email: "" }));
@@ -305,6 +487,7 @@ export const LoginPage: React.FC = () => {
                     className="form-input"
                     placeholder="••••••••"
                     value={password}
+                    disabled={loading}
                     onChange={(e) => {
                       setPassword(e.target.value);
                       setFieldErrors((prev) => ({ ...prev, password: "" }));

@@ -1,8 +1,10 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { updateMe } from "../services/auth";
+
+type PublicSection = "home" | "plans" | "contact";
 
 export const Navbar: React.FC = () => {
   const {
@@ -17,12 +19,67 @@ export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [activeSection, setActiveSection] = useState<PublicSection>("home");
   const [showProfile, setShowProfile] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated || location.pathname !== "/") {
+      return;
+    }
+
+    const updateActiveSection = () => {
+      const contactEl = document.getElementById("contact");
+      const plansEl = document.getElementById("plans");
+      const scrollMarker = window.scrollY + 180;
+
+      if (contactEl && scrollMarker >= contactEl.offsetTop) {
+        setActiveSection("contact");
+      } else if (plansEl && scrollMarker >= plansEl.offsetTop) {
+        setActiveSection("plans");
+      } else {
+        setActiveSection("home");
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      const hash = location.hash.replace("#", "");
+      if (hash === "plans" || hash === "contact" || hash === "home") {
+        setActiveSection(hash);
+      } else {
+        updateActiveSection();
+      }
+    });
+
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", updateActiveSection);
+    };
+  }, [isAuthenticated, location.pathname, location.hash]);
+
+  const handlePublicNav = (section: PublicSection) => {
+    setActiveSection(section);
+    if (location.pathname === "/") {
+      if (section === "home") {
+        window.history.replaceState(null, "", "/");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.history.replaceState(null, "", `/#${section}`);
+        document.getElementById(section)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+      return;
+    }
+
+    navigate(section === "home" ? "/" : `/#${section}`);
+  };
 
   const handleLogout = () => {
     logout();
@@ -103,6 +160,12 @@ export const Navbar: React.FC = () => {
         {/* BRAND LOGO */}
         <Link
           to="/"
+          onClick={(e) => {
+            if (!isAuthenticated && location.pathname === "/") {
+              e.preventDefault();
+              handlePublicNav("home");
+            }
+          }}
           style={{ textDecoration: "none" }}
           className="brand-section"
         >
@@ -137,20 +200,39 @@ export const Navbar: React.FC = () => {
         <nav className="nav-menu" aria-label="Main Navigation">
           {!isAuthenticated && (
             <>
-              <Link to="/" className={`nav-button ${location.pathname === "/" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+              <button
+                type="button"
+                onClick={() => handlePublicNav("home")}
+                className={`nav-button ${
+                  location.pathname === "/" && activeSection === "home"
+                    ? "active"
+                    : ""
+                }`}
+              >
                 Home
-              </Link>
-              <Link to="/plans" className={`nav-button ${location.pathname === "/plans" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePublicNav("plans")}
+                className={`nav-button ${
+                  location.pathname === "/" && activeSection === "plans"
+                    ? "active"
+                    : ""
+                }`}
+              >
                 Explore Plans
-              </Link>
-              <Link
-                to="/contact"
-                className={`nav-button ${location.pathname === "/contact" ? "active" : ""
-                  }`}
-                style={{ textDecoration: "none" }}
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePublicNav("contact")}
+                className={`nav-button ${
+                  location.pathname === "/" && activeSection === "contact"
+                    ? "active"
+                    : ""
+                }`}
               >
                 Contact Us
-              </Link>
+              </button>
             </>
           )}
 
@@ -170,6 +252,9 @@ export const Navbar: React.FC = () => {
               </Link>
               <Link to="/admin/diseases" className={`nav-button ${location.pathname === "/admin/diseases" ? "active" : ""}`} style={{ textDecoration: "none" }}>
                 <span>Diseases</span>
+              </Link>
+              <Link to="/admin/login-activity" className={`nav-button ${location.pathname === "/admin/login-activity" ? "active" : ""}`} style={{ textDecoration: "none" }}>
+                <span>Security Logs</span>
               </Link>
             </>
           )}

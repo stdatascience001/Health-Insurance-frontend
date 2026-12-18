@@ -862,7 +862,7 @@ export const ApplicationPage: React.FC = () => {
 
                       <div className="app-frequency-meta">
                         {option.rule
-                          ? `Cover ₹${Number(option.rule.coverage_amount).toLocaleString("en-IN")} • ${option.rule.duration_months} mos`
+                          ? `Cover ₹${Number(option.rule.coverage_amount).toLocaleString("en-IN")} • ${option.rule.duration_months} months`
                           : customerAge !== null
                             ? "Not available for your age"
                             : "Enter DOB below to unlock pricing"}

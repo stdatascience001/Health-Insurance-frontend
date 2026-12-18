@@ -261,6 +261,10 @@ export const AdminDashboard: React.FC = () => {
             <span>{loading || requestsLoading ? "Syncing..." : "Sync Live Data"}</span>
           </button>
 
+          <Link to="/admin/login-activity" className="secondary-btn" style={{ textDecoration: "none" }}>
+            Security Logs
+          </Link>
+
           <Link to="/admin/applications" className="primary-btn">
             Open Underwriting Desk →
           </Link>

@@ -56,6 +56,16 @@ export interface PlanEligibleRelationship {
   is_active: boolean;
 }
 
+export interface PlanIllnessCoverage {
+  id?: string;
+  illness_name: string;
+  category: string;
+  is_covered: boolean;
+  coverage_limit?: number | null;
+  waiting_period_months?: number | null;
+  notes?: string | null;
+}
+
 export interface Plan {
   id: string;
   name: string;
@@ -71,6 +81,7 @@ export interface Plan {
   conditions: PlanCondition[];
   family_config?: PlanFamilyConfig | null;
   eligible_relationships?: PlanEligibleRelationship[];
+  illness_coverages?: PlanIllnessCoverage[];
 }
 
 export interface PlanCreate {
@@ -86,6 +97,7 @@ export interface PlanCreate {
   conditions: PlanCondition[];
   family_config?: PlanFamilyConfig | null;
   eligible_relationships?: PlanEligibleRelationship[];
+  illness_coverages?: PlanIllnessCoverage[];
 }
 
 export type PlanUpdate = PlanCreate;

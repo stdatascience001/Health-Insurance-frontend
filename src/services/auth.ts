@@ -1,5 +1,17 @@
 const API_URL = (import.meta.env.VITE_API_BASE_URL || "/api");
 
+// We added this class so the frontend can understand why the login failed, not just display the error message.
+export class AuthApiError extends Error {
+  status: number;
+  lockoutSeconds?: number;
+  constructor(message: string, status: number, lockoutSeconds?: number) {
+    super(message);
+    this.name = "AuthApiError";
+    this.status = status;
+    this.lockoutSeconds = lockoutSeconds;
+  }
+}
+
 export interface RegisterRequest {
   full_name: string;
   email: string;
@@ -86,7 +98,13 @@ export const loginUser = async (
         .join(", ");
     }
 
-    throw new Error(errorMsg);
+    const retryAfter = response.headers.get("Retry-After");
+
+    throw new AuthApiError(
+      errorMsg,
+      response.status,
+      retryAfter ? Number(retryAfter) : undefined
+    );
   }
 
   return resData;
@@ -127,11 +145,18 @@ export const getMe = async (token: string): Promise<AuthUser> => {
     },
   });
 
+  const resData = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    throw new Error("Failed to authenticate session.");
+    const errorMessage =
+      typeof resData.detail === "string"
+        ? resData.detail
+        : "Failed to authenticate session.";
+
+    throw new AuthApiError(errorMessage, response.status);
   }
 
-  return response.json();
+  return resData;
 };
 
 export const updateMe = async (

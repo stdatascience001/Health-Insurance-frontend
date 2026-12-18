@@ -91,6 +91,9 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
     description: c.description || c.condition_value,
   }));
 
+  const coveredIllnesses = (plan.illness_coverages ?? []).filter((i) => i.is_covered);
+  const excludedIllnesses = (plan.illness_coverages ?? []).filter((i) => !i.is_covered);
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
@@ -540,6 +543,120 @@ export const PlanDetailsModal: React.FC<PlanDetailsModalProps> = ({
                       <p className="plan-modal-bullet-desc">
                         {item.description}
                       </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {coveredIllnesses.length > 0 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  Illnesses Covered
+                </h3>
+
+                <span className="plan-modal-badge-pill">
+                  {coveredIllnesses.length} covered
+                </span>
+              </div>
+
+              <ul className="plan-modal-bullet-list">
+                {coveredIllnesses.map((ill, idx) => (
+                  <li
+                    key={ill.id ?? `${ill.illness_name}-${idx}`}
+                    className="plan-modal-bullet-item"
+                  >
+                    <span
+                      className="plan-modal-bullet-icon"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </span>
+
+                    <div className="plan-modal-bullet-text" style={{ width: "100%" }}>
+                      <div className="plan-modal-bullet-line">
+                        <strong>{ill.illness_name}</strong>
+                        <span className="plan-modal-bullet-tag" style={{ textTransform: "capitalize" }}>
+                          {ill.category.replace(/_/g, " ")}
+                        </span>
+                      </div>
+
+                      <p className="plan-modal-bullet-desc">
+                        Limit: {ill.coverage_limit ? formatCurrency(ill.coverage_limit) : "Full cover"}
+                        {" · "}
+                        Waiting period: {ill.waiting_period_months ? `${ill.waiting_period_months} months` : "None"}
+                        {ill.notes ? ` · ${ill.notes}` : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {excludedIllnesses.length > 0 && (
+            <div className="plan-modal-section">
+              <div className="plan-modal-section-header">
+                <h3 className="plan-modal-section-title">
+                  Illnesses Not Covered
+                </h3>
+
+                <span className="plan-modal-badge-pill exclusion">
+                  Excluded
+                </span>
+              </div>
+
+              <ul className="plan-modal-bullet-list">
+                {excludedIllnesses.map((ill, idx) => (
+                  <li
+                    key={ill.id ?? `${ill.illness_name}-excl-${idx}`}
+                    className="plan-modal-bullet-item exclusion-item"
+                  >
+                    <span
+                      className="plan-modal-bullet-icon exclusion-icon"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </svg>
+                    </span>
+
+                    <div className="plan-modal-bullet-text" style={{ width: "100%" }}>
+                      <div className="plan-modal-bullet-line">
+                        <strong>{ill.illness_name}</strong>
+                        <span className="plan-modal-bullet-tag exclusion" style={{ textTransform: "capitalize" }}>
+                          {ill.category.replace(/_/g, " ")}
+                        </span>
+                      </div>
+
+                      {ill.notes && (
+                        <p className="plan-modal-bullet-desc">
+                          {ill.notes}
+                        </p>
+                      )}
                     </div>
                   </li>
                 ))}

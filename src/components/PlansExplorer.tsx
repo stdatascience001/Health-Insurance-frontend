@@ -579,7 +579,7 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
                   <dl className="explore-specs-row">
                     <div className="explore-spec-cell">
                       <dt>Policy Term</dt>
-                      <dd>{plan.duration_months} mos</dd>
+                      <dd>{plan.duration_months} months</dd>
                     </div>
                     <div className="explore-spec-cell">
                       <dt>Entry Age</dt>
@@ -677,6 +677,14 @@ export const PlansExplorer: React.FC<PlansExplorerProps> = ({
                       onClick={() => setInspectingPlan(plan)}
                     >
                       View details
+                    </button>
+
+                    <button
+                      type="button"
+                      className="secondary-btn explore-btn-details"
+                      onClick={() => navigate(`/plan/${plan.id}`)}
+                    >
+                      View full details
                     </button>
 
                     <button

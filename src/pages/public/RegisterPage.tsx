@@ -25,7 +25,7 @@ export const RegisterPage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [selectedPlanId, setSelectedPlanId] = useState(planIdParam);
+  const [selectedPlanId] = useState(planIdParam);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

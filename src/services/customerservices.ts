@@ -7,6 +7,7 @@ export interface Customer {
   email: string;
   phone: string | null;
   is_deleted?: boolean;
+  is_banned?: boolean;
   created_at: string;
 }
 
@@ -139,6 +140,51 @@ export const deleteCustomer = async (
 
   if (!response.ok) {
     throw new Error(resData.detail || "Failed to delete customer");
+  }
+
+  return resData;
+};
+
+// Ban user account
+export const banUserAccount = async (
+  token: string,
+  userId: string,
+  reason: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/auth/users/${userId}/ban`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ reason }),
+  });
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Failed to ban user account");
+  }
+
+  return resData;
+};
+
+// Reinstate banned user account
+export const reinstateUserAccount = async (
+  token: string,
+  userId: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/auth/users/${userId}/reinstate`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const resData = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(resData.detail || "Failed to reinstate user account");
   }
 
   return resData;

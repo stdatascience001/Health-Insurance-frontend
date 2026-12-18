@@ -5,6 +5,8 @@ import {
   getCustomerOverview,
   updateCustomer,
   deleteCustomer,
+  banUserAccount,
+  reinstateUserAccount,
   type Customer,
   type CustomerUpdate,
   type CustomerOverview
@@ -60,6 +62,11 @@ export const AdminCustomers: React.FC = () => {
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Ban Customer Modal state
+  const [banningCustomer, setBanningCustomer] = useState<Customer | null>(null);
+  const [banReason, setBanReason] = useState("");
+  const [banning, setBanning] = useState(false);
+
   //For the pagination 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -102,6 +109,26 @@ export const AdminCustomers: React.FC = () => {
   };
   useEffect(() => {
     loadCustomers();
+
+    // Listen for ban status changes from login activity page
+    const handleBanStatusChange = (event: CustomEvent) => {
+      const { userId, isBanned } = event.detail;
+      setCustomers((prev) =>
+        prev.map((c) => (c.user_id === userId ? { ...c, is_banned: isBanned } : c))
+      );
+      setSelectedCustomer((prev) => {
+        if (prev?.user_id === userId) {
+          return { ...prev, is_banned: isBanned } as Customer;
+        }
+        return prev;
+      });
+    };
+
+    window.addEventListener('userBanStatusChanged', handleBanStatusChange as EventListener);
+
+    return () => {
+      window.removeEventListener('userBanStatusChanged', handleBanStatusChange as EventListener);
+    };
   }, [token]);
 
   const filteredCustomers = useMemo(() => {
@@ -206,6 +233,88 @@ export const AdminCustomers: React.FC = () => {
       );
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleBanCustomer = (cust: Customer) => {
+    setBanningCustomer(cust);
+    setBanReason("");
+  };
+
+  const confirmBanCustomer = async () => {
+    if (!token || !banningCustomer || !banningCustomer.user_id) return;
+
+    const reason = banReason.trim();
+    if (reason.length < 5) {
+      setError("Please provide a reason with at least 5 characters.");
+      return;
+    }
+
+    try {
+      setBanning(true);
+      setError("");
+
+      await banUserAccount(token, banningCustomer.user_id, reason);
+
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === banningCustomer.id ? { ...c, is_banned: true } : c
+        )
+      );
+
+      if (selectedCustomer?.id === banningCustomer.id) {
+        setSelectedCustomer({ ...selectedCustomer, is_banned: true });
+      }
+
+      setSuccessToast(
+        `Customer "${banningCustomer.full_name}" has been banned.`
+      );
+      setTimeout(() => setSuccessToast(""), 4000);
+
+      setBanningCustomer(null);
+      setBanReason("");
+
+      // Dispatch event to sync with login activity page
+      window.dispatchEvent(new CustomEvent('userBanStatusChanged', { detail: { userId: banningCustomer.user_id, isBanned: true } }));
+    } catch (err) {
+      console.error("Failed to ban customer:", err);
+      setError(err instanceof Error ? err.message : "Failed to ban customer.");
+    } finally {
+      setBanning(false);
+    }
+  };
+
+  const handleReinstateCustomer = async (cust: Customer) => {
+    if (!token || !cust.user_id) return;
+
+    try {
+      setBanning(true);
+      setError("");
+
+      await reinstateUserAccount(token, cust.user_id);
+
+      setCustomers((prev) =>
+        prev.map((c) => (c.id === cust.id ? { ...c, is_banned: false } : c))
+      );
+
+      if (selectedCustomer?.id === cust.id) {
+        setSelectedCustomer({ ...selectedCustomer, is_banned: false });
+      }
+
+      setSuccessToast(
+        `Customer "${cust.full_name}" has been reinstated.`
+      );
+      setTimeout(() => setSuccessToast(""), 4000);
+
+      // Dispatch event to sync with login activity page
+      window.dispatchEvent(new CustomEvent('userBanStatusChanged', { detail: { userId: cust.user_id, isBanned: false } }));
+    } catch (err) {
+      console.error("Failed to reinstate customer:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to reinstate customer."
+      );
+    } finally {
+      setBanning(false);
     }
   };
 
@@ -394,6 +503,25 @@ export const AdminCustomers: React.FC = () => {
                           </div>
                           <div className="customer-names">
                             <span className="customer-name">{customer.full_name}</span>
+                            {customer.is_banned && (
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                  fontSize: "0.7rem",
+                                  fontWeight: 600,
+                                  color: "#dc2626",
+                                  background: "#fef2f2",
+                                  padding: "2px 8px",
+                                  borderRadius: "12px",
+                                  border: "1px solid #fecaca",
+                                  marginLeft: "8px",
+                                }}
+                              >
+                                BANNED
+                              </span>
+                            )}
                             <span className="customer-meta-small">ID: {customer.id}</span>
                           </div>
                         </div>
@@ -458,6 +586,30 @@ export const AdminCustomers: React.FC = () => {
                               <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
                             </svg>
                           </button>
+
+                          {/* BAN/REINSTATE CUSTOMER */}
+                          {customer.is_banned ? (
+                            <button
+                              type="button"
+                              className="table-action-btn"
+                              title="Reinstate customer"
+                              style={{ color: "var(--accent-emerald)" }}
+                              onClick={() => handleReinstateCustomer(customer)}
+                              disabled={banning}
+                            >
+                              <span>Reinstate</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="table-action-btn"
+                              title="Ban customer"
+                              style={{ color: "var(--accent-amber)" }}
+                              onClick={() => handleBanCustomer(customer)}
+                            >
+                              <span>Ban</span>
+                            </button>
+                          )}
 
                           {/* DELETE CUSTOMER */}
                           <button
@@ -958,6 +1110,146 @@ export const AdminCustomers: React.FC = () => {
                 {deleting ? "Deleting..." : "Confirm Delete"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* BAN CUSTOMER CONFIRMATION MODAL */}
+      {banningCustomer && (
+        <div
+          className="modal-backdrop"
+          onClick={() => !banning && setBanningCustomer(null)}
+        >
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ban-customer-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header-banner">
+              <div className="modal-header-top">
+                <span className="modal-badge" style={{ background: "#fef3c7", color: "#92400e" }}>
+                  Ban Account
+                </span>
+                <button
+                  className="modal-close-btn"
+                  onClick={() => setBanningCustomer(null)}
+                  disabled={banning}
+                >
+                  ✕
+                </button>
+              </div>
+              <h2 className="modal-title">Ban Customer Account</h2>
+              <p className="modal-subtitle">
+                This action will prevent the customer from logging in to their account.
+              </p>
+            </div>
+
+            <form className="modal-form" onSubmit={(e) => { e.preventDefault(); confirmBanCustomer(); }}>
+              <div className="form-field">
+                <label className="form-label">
+                  <span>Customer</span>
+                </label>
+                <div
+                  style={{
+                    padding: "12px",
+                    background: "#f9fafb",
+                    borderRadius: "8px",
+                    border: "1px solid #e5e7eb",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "40px",
+                      height: "40px",
+                      borderRadius: "50%",
+                      background: getAvatarColor(banningCustomer.full_name),
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "0.9rem",
+                      fontWeight: 700,
+                      color: "var(--primary-600)",
+                    }}
+                  >
+                    {getInitials(banningCustomer.full_name)}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>
+                      {banningCustomer.full_name}
+                    </div>
+                    <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                      {banningCustomer.email}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label className="form-label">
+                  <span>Reason for Banning</span>
+                  <span className="label-required">* Required</span>
+                </label>
+                <textarea
+                  className="form-input"
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  placeholder="Please provide a detailed reason for banning this account (minimum 5 characters)..."
+                  rows={4}
+                  required
+                  minLength={5}
+                  maxLength={500}
+                />
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", display: "block" }}>
+                  {banReason.length}/500 characters
+                </span>
+              </div>
+
+              <div
+                style={{
+                  padding: "12px",
+                  background: "#fef2f2",
+                  borderRadius: "8px",
+                  border: "1px solid #fecaca",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginBottom: "16px",
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span style={{ fontSize: "0.85rem", color: "#dc2626" }}>
+                  The customer will not be able to log in while banned. This action can be reversed.
+                </span>
+              </div>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setBanningCustomer(null)}
+                  disabled={banning}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="primary-btn"
+                  style={{ background: "#dc2626", borderColor: "#dc2626" }}
+                  disabled={banning || banReason.trim().length < 5}
+                >
+                  {banning ? "Banning..." : "Confirm Ban"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

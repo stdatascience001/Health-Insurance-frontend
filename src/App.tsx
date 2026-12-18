@@ -1,10 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 // Pages
 import { HomePage } from "./pages/public/HomePage";
 import { ExplorePlansPage } from "./pages/public/ExplorePlansPage";
+import { PlanDetailsPage } from "./pages/public/PlanDetailsPage";
 import { LoginPage } from "./pages/public/LoginPage";
 import { RegisterPage } from "./pages/public/RegisterPage";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
@@ -12,11 +13,22 @@ import { AdminCustomers } from "./pages/admin/AdminCustomers";
 import { AdminPlans } from "./pages/admin/AdminPlans";
 import { AdminApplications } from "./pages/admin/AdminApplications";
 import { AdminDiseases } from "./pages/admin/AdminDiseases";
+import { AdminLoginActivity } from "./pages/admin/AdminLoginActivity";
 import { CustomerDashboard } from "./pages/customer/CustomerDashboard";
-import { ContactUs } from "./pages/public/ContactUs"
 import { ApplicationPage } from "./pages/customer/ApplicationPage";
 
 import "./App.css";
+
+const PlansRouteGate = () => {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to={`/${location.search}#plans`} replace />;
+  }
+
+  return <ExplorePlansPage />;
+};
 
 function App() {
   return (
@@ -27,10 +39,11 @@ function App() {
           <Routes>
             {/* PUBLIC ROUTES */}
             <Route path="/" element={<HomePage />} />
-            <Route path="/plans" element={<ExplorePlansPage />} />
+            <Route path="/plans" element={<PlansRouteGate />} />
+            <Route path="/plan/:planId" element={<PlanDetailsPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/contact" element={<ContactUs />} />
+            <Route path="/contact" element={<Navigate to="/#contact" replace />} />
 
             {/* ADMIN PROTECTED ROUTES */}
             <Route
@@ -74,6 +87,14 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
                   <AdminDiseases />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/login-activity"
+              element={
+                <ProtectedRoute allowedRoles={["admin", "super_admin"]}>
+                  <AdminLoginActivity />
                 </ProtectedRoute>
               }
             />

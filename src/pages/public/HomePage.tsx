@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { getAvailablePlans, type Plan } from "../../services/plans";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { formatCurrency, getAvailablePlans, type Plan } from "../../services/plans";
 import { PlansExplorer } from "../../components/PlansExplorer";
+import { ContactUs } from "./ContactUs";
 import { useAuth } from "../../context/AuthContext";
 
 const HERO_IMAGE =
@@ -109,6 +110,7 @@ export const HomePage: React.FC = () => {
   const [error, setError] = useState("");
 
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
   const plansSectionRef = useRef<HTMLElement>(null);
 
   const staticNotifs: NotifItem[] = [
@@ -129,12 +131,52 @@ export const HomePage: React.FC = () => {
     },
   ];
 
-  const scrollToPlans = () => {
-    plansSectionRef.current?.scrollIntoView({
+  const scrollToSection = useCallback((sectionId: string) => {
+    if (sectionId === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const target = document.getElementById(sectionId);
+    target?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    const hash = location.hash.replace("#", "");
+    if (!hash) return;
+
+    const timer = window.setTimeout(() => {
+      scrollToSection(hash);
+    }, 60);
+
+    return () => window.clearTimeout(timer);
+  }, [location.hash, scrollToSection]);
+
+  const planStats = useMemo(() => {
+    const activeMonthlyAmounts: number[] = [];
+    const coverageAmounts: number[] = [];
+
+    plans.forEach((p) => {
+      (p.pricing_rules ?? [])
+        .filter((r) => r.is_active)
+        .forEach((r) => {
+          coverageAmounts.push(Number(r.coverage_amount) || 0);
+          if (r.premium_frequency === "monthly") {
+            activeMonthlyAmounts.push(Number(r.premium_amount) || 0);
+          }
+        });
+    });
+
+    return {
+      totalPlans: plans.length,
+      minMonthly:
+        activeMonthlyAmounts.length > 0 ? Math.min(...activeMonthlyAmounts) : null,
+      maxCoverage:
+        coverageAmounts.length > 0 ? Math.max(...coverageAmounts) : null,
+    };
+  }, [plans]);
 
   const loadPlans = useCallback(async () => {
     try {
@@ -187,7 +229,7 @@ export const HomePage: React.FC = () => {
   return (
     <div className="main-content home-page">
       {/* HERO */}
-      <section className="hero">
+      <section className="hero" id="home">
         <div className="hero-copy">
           <span className="hero-badge">
             Individual &amp; family health insurance
@@ -207,14 +249,18 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               className="hero-btn-light"
-              onClick={scrollToPlans}
+              onClick={() => scrollToSection("plans")}
             >
-              Browse plans
+              Explore plans
             </button>
 
-            <Link to="/plans" className="hero-btn-ghost">
-              Explore &amp; compare all
-            </Link>
+            <button
+              type="button"
+              className="hero-btn-ghost"
+              onClick={() => scrollToSection("contact")}
+            >
+              Contact us
+            </button>
 
             {!isAuthenticated && (
               <Link to="/register" className="hero-btn-ghost">
@@ -342,13 +388,54 @@ export const HomePage: React.FC = () => {
 
       {/* PLANS */}
       <section ref={plansSectionRef} className="plans-section" id="plans">
+        <div className="spa-plans-summary-strip" aria-label="Plans overview">
+          <div className="spa-plans-summary-copy">
+            <span className="plans-banner-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              Explore Plans
+            </span>
+            <p className="spa-plans-summary-text">
+              Compare individual, family floater, and senior citizen health policies with upfront pricing and cashless hospitalization.
+            </p>
+          </div>
+
+          <div className="spa-plans-summary-stats">
+            <div className="spa-summary-stat">
+              <span>Active Plans</span>
+              <strong>{loading ? "—" : planStats.totalPlans}</strong>
+            </div>
+            <div className="spa-summary-stat">
+              <span>Starting From</span>
+              <strong>
+                {loading
+                  ? "—"
+                  : planStats.minMonthly
+                    ? `${formatCurrency(planStats.minMonthly)}/mo`
+                    : "Flexible"}
+              </strong>
+            </div>
+            <div className="spa-summary-stat">
+              <span>Max Sum Insured</span>
+              <strong>
+                {loading
+                  ? "—"
+                  : planStats.maxCoverage
+                    ? formatCurrency(planStats.maxCoverage)
+                    : "—"}
+              </strong>
+            </div>
+          </div>
+        </div>
+
         <PlansExplorer
           plans={plans}
           loading={loading}
           error={error}
           onRetry={loadPlans}
           title="Choose your insurance plan"
-          subtitle="Filter by plan type, billing frequency, or age, and compare coverage options side by side."
+          subtitle="Filter by plan type, billing frequency, or age, and inspect coverage options side by side."
         />
       </section>
 
@@ -367,6 +454,12 @@ export const HomePage: React.FC = () => {
         </ol>
       </section>
 
+      {/* CONTACT US SECTION */}
+      <ContactUs
+        embedded
+        onExplorePlans={() => scrollToSection("plans")}
+      />
+
       {/* FINAL CTA */}
       {!isAuthenticated && (
         <section className="cta-band">
@@ -378,11 +471,64 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <Link to="/register" className="hero-btn-light">
-            Create account
-          </Link>
+          <div className="cta-band-actions">
+            <button
+              type="button"
+              className="hero-btn-ghost"
+              onClick={() => scrollToSection("plans")}
+            >
+              Browse plans
+            </button>
+            <Link to="/register" className="hero-btn-light">
+              Create account
+            </Link>
+          </div>
         </section>
       )}
+
+      {/* PUBLIC SPA FOOTER */}
+      <footer className="spa-public-footer">
+        <div className="spa-footer-brand">
+          <strong>Health Care</strong>
+          <span>Individual &amp; Family Health Insurance</span>
+        </div>
+
+        <nav className="spa-footer-links" aria-label="Public page sections">
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("home");
+            }}
+          >
+            Home
+          </a>
+          <a
+            href="#plans"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("plans");
+            }}
+          >
+            Explore Plans
+          </a>
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("contact");
+            }}
+          >
+            Contact Us
+          </a>
+          {!isAuthenticated && (
+            <>
+              <Link to="/login">Sign In</Link>
+              <Link to="/register">Register</Link>
+            </>
+          )}
+        </nav>
+      </footer>
     </div>
   );
 };

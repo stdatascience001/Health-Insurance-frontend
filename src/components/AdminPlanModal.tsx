@@ -6,6 +6,7 @@ import {
   updatePlan,
   type Plan,
   type PlanCreate,
+  type PlanIllnessCoverage,
 } from "../services/plans";
 
 interface AdminPlanModalProps {
@@ -45,7 +46,17 @@ interface ConditionForm {
   description: string;
 }
 
-type ModalStep = "basics" | "pricing" | "benefits" | "family";
+interface IllnessCoverageForm {
+  id?: string;
+  illness_name: string;
+  category: string;
+  is_covered: boolean;
+  coverage_limit: string;
+  waiting_period_months: string;
+  notes: string;
+}
+
+type ModalStep = "basics" | "pricing" | "benefits" | "illness" | "family";
 
 const PLAN_TYPE_OPTIONS = [
   {
@@ -238,6 +249,7 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
     editingPlan ? [] : [{ ...BENEFIT_TEMPLATES[0] }, { ...BENEFIT_TEMPLATES[1] }]
   );
   const [conditions, setConditions] = useState<ConditionForm[]>([]);
+  const [illnessCoverages, setIllnessCoverages] = useState<IllnessCoverageForm[]>([]);
 
   // Family config
   const [minMembers, setMinMembers] = useState("2");
@@ -252,6 +264,7 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
       { id: "basics", label: "Basics & Eligibility", short: "Basics" },
       { id: "pricing", label: "Pricing & Coverage", short: "Pricing" },
       { id: "benefits", label: "Benefits & Rules", short: "Benefits" },
+      { id: "illness", label: "Illness Coverage", short: "Illness" },
     ];
     if (planType === "family") {
       base.push({ id: "family", label: "Family Setup", short: "Family" });
@@ -311,6 +324,18 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
             condition_type: condition.condition_type,
             condition_value: condition.condition_value,
             description: condition.description ?? "",
+          }))
+        );
+
+        setIllnessCoverages(
+          (existingPlan.illness_coverages ?? []).map((illness) => ({
+            id: illness.id,
+            illness_name: illness.illness_name,
+            category: illness.category,
+            is_covered: illness.is_covered,
+            coverage_limit: illness.coverage_limit?.toString() || "",
+            waiting_period_months: illness.waiting_period_months?.toString() || "",
+            notes: illness.notes ?? "",
           }))
         );
 
@@ -470,6 +495,34 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
       ...prev,
       { ...preset, is_active: true },
     ]);
+  };
+
+  const updateIllnessCoverage = (
+    index: number,
+    field: keyof IllnessCoverageForm,
+    value: string | boolean
+  ) => {
+    setIllnessCoverages((prev) =>
+      prev.map((ill, i) => (i === index ? { ...ill, [field]: value } : ill))
+    );
+  };
+
+  const addIllnessCoverage = () => {
+    setIllnessCoverages((prev) => [
+      ...prev,
+      {
+        illness_name: "",
+        category: "general",
+        is_covered: true,
+        coverage_limit: "",
+        waiting_period_months: "",
+        notes: "",
+      },
+    ]);
+  };
+
+  const removeIllnessCoverage = (index: number) => {
+    setIllnessCoverages((prev) => prev.filter((_, i) => i !== index));
   };
 
   // Live preview metrics
@@ -717,6 +770,17 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
               is_active: rel.is_active,
             }))
           : [],
+      illness_coverages: illnessCoverages
+        .filter((ill) => ill.illness_name.trim())
+        .map((ill) => ({
+          id: ill.id,
+          illness_name: ill.illness_name.trim(),
+          category: ill.category,
+          is_covered: ill.is_covered,
+          coverage_limit: ill.coverage_limit ? Number(ill.coverage_limit) : null,
+          waiting_period_months: ill.waiting_period_months ? Number(ill.waiting_period_months) : null,
+          notes: ill.notes.trim() || null,
+        })),
     };
 
     try {
@@ -1473,7 +1537,144 @@ export const AdminPlanModal: React.FC<AdminPlanModalProps> = ({
                     </div>
                   )}
 
-                  {/* STEP 4: FAMILY CONFIGURATION */}
+                  {/* STEP 4: ILLNESS COVERAGE */}
+                  {activeStep === "illness" && (
+                    <div className="builder-section-stack">
+                      <div className="builder-card-block">
+                        <div className="builder-section-top">
+                          <div>
+                            <h3>Illness & Disease Coverage</h3>
+                            <p>Configure which illnesses and diseases are covered or excluded under this plan.</p>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="secondary-btn"
+                            style={{ padding: "7px 12px", fontSize: "0.8rem" }}
+                            onClick={addIllnessCoverage}
+                          >
+                            + Add Illness
+                          </button>
+                        </div>
+
+                        {illnessCoverages.length === 0 ? (
+                          <div className="builder-empty-hint">
+                            No illness coverage configured yet. Add diseases to specify coverage status.
+                          </div>
+                        ) : (
+                          illnessCoverages.map((illness, index) => (
+                            <div key={index} className="builder-item-card">
+                              <div className="builder-rule-head">
+                                <span className="builder-rule-badge">
+                                  Illness {index + 1}
+                                </span>
+
+                                <div className="builder-rule-actions">
+                                  <label className="builder-checkbox compact">
+                                    <input
+                                      type="checkbox"
+                                      checked={illness.is_covered}
+                                      onChange={(e) =>
+                                        updateIllnessCoverage(index, "is_covered", e.target.checked)
+                                      }
+                                    />
+                                    <span>Covered</span>
+                                  </label>
+
+                                  <button
+                                    type="button"
+                                    className="builder-remove-btn"
+                                    onClick={() => removeIllnessCoverage(index)}
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="builder-grid-3">
+                                <div className="builder-field">
+                                  <label className="builder-label">Illness/Disease Name</label>
+                                  <input
+                                    type="text"
+                                    className="builder-input"
+                                    placeholder="e.g. Diabetes, Cancer, Heart Disease"
+                                    value={illness.illness_name}
+                                    onChange={(e) =>
+                                      updateIllnessCoverage(index, "illness_name", e.target.value)
+                                    }
+                                  />
+                                </div>
+
+                                <div className="builder-field">
+                                  <label className="builder-label">Category</label>
+                                  <select
+                                    className="builder-select"
+                                    value={illness.category}
+                                    onChange={(e) =>
+                                      updateIllnessCoverage(index, "category", e.target.value)
+                                    }
+                                  >
+                                    <option value="general">General</option>
+                                    <option value="critical">Critical Illness</option>
+                                    <option value="chronic">Chronic Condition</option>
+                                    <option value="infectious">Infectious Disease</option>
+                                    <option value="congenital">Congenital</option>
+                                    <option value="pre_existing">Pre-existing</option>
+                                    <option value="other">Other</option>
+                                  </select>
+                                </div>
+
+                                <div className="builder-field">
+                                  <label className="builder-label">Coverage Limit (₹)</label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    className="builder-input"
+                                    placeholder="Leave empty for full coverage"
+                                    value={illness.coverage_limit}
+                                    onChange={(e) =>
+                                      updateIllnessCoverage(index, "coverage_limit", e.target.value)
+                                    }
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="builder-grid-2">
+                                <div className="builder-field">
+                                  <label className="builder-label">Waiting Period (Months)</label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    className="builder-input"
+                                    placeholder="e.g. 12, 24, 36"
+                                    value={illness.waiting_period_months}
+                                    onChange={(e) =>
+                                      updateIllnessCoverage(index, "waiting_period_months", e.target.value)
+                                    }
+                                  />
+                                </div>
+
+                                <div className="builder-field">
+                                  <label className="builder-label">Notes</label>
+                                  <input
+                                    type="text"
+                                    className="builder-input"
+                                    placeholder="Additional terms or conditions..."
+                                    value={illness.notes}
+                                    onChange={(e) =>
+                                      updateIllnessCoverage(index, "notes", e.target.value)
+                                    }
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 5: FAMILY CONFIGURATION */}
                   {activeStep === "family" && planType === "family" && (
                     <div className="builder-section-stack">
                       <div className="builder-card-block">
